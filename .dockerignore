@@ -1,0 +1,25 @@
+# Keep the build context small and never bake local secrets or uploads into an image.
+.git
+.github
+.vscode
+.rmv
+node_modules
+**/node_modules
+dist
+**/dist
+backend/storage
+backend/generated
+backend/src/generated
+**/.env
+**/.env.local
+**/.env.development
+**/.env.production
+frontend/test-results
+frontend/playwright-report
+frontend/e2e
+docs
+*.log
+*.code-workspace
+PROJECT_PROGRESS.md
+CONTRIBUTING.md
+README.md
