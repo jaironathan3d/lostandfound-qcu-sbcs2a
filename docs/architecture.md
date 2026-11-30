@@ -52,8 +52,9 @@ Prisma models currently cover:
 - `Claim` for ownership verification
 - `Thread` and `Comment` for item discussion
 - `Notification` for user-facing events
-- `VaultEntry` and `Handover` for custody and release
 - `AuditLog` for administrative traceability
+
+Legacy `VaultEntry` and `Handover` tables remain in PostgreSQL to preserve existing records; the application no longer exposes or writes these records.
 
 Images are represented as URLs in the database. A concrete object-storage provider is not configured yet.
 
@@ -75,10 +76,10 @@ The auth and feature-handler steps are target behavior until their TODO routers 
 ### Item status
 
 ```text
-REPORTED -> IN_VAULT -> CLAIM_PENDING -> VERIFIED -> RETURNED
+REPORTED -> CLAIM_PENDING -> VERIFIED -> RETURNED
 ```
 
-The exact transition rules still need to be enforced by the claims and vault features. Do not add a new status casually; update the Prisma enum, migration, API contract, UI behavior, and tests together.
+Legacy records may still have the `IN_VAULT` status. New item workflows do not create or use that status.
 
 ### Claim status
 
@@ -96,7 +97,6 @@ Only an authorized reviewer should transition a claim out of `PENDING`.
 | `STUDENT` | Browse, report, claim, comment |
 | `PROFESSOR` | Browse, report, claim, comment |
 | `STAFF` | Browse, report, claim, comment |
-| `SECURITY_GUARD` | Review claims, manage vault, record handovers |
 | `ADMIN` | Moderate users, records, reports, and audit data |
 | `SUPERADMIN` | Highest administrative scope |
 
@@ -104,7 +104,7 @@ Only an authorized reviewer should transition a claim out of `PENDING`.
 
 The route groups below are registered, but most are empty TODO routers:
 
-`/auth`, `/users`, `/items`, `/claims`, `/threads`, `/notifications`, `/vault`, `/admin`, and `/student-records`.
+`/auth`, `/users`, `/items`, `/claims`, `/threads`, `/notifications`, `/admin`, and `/student-records`.
 
 `GET /api/health` is the only implemented endpoint currently visible in the source. Agents must inspect the target feature before assuming an endpoint exists.
 

@@ -6,8 +6,7 @@ The product needs coverage for:
 
 - Authentication and role authorization
 - Item reporting, browsing, detail, and lifecycle transitions
-- Claim validation and guard review
-- Vault intake, reference codes, handovers, and release
+- Claim validation and administrator review
 - Thread/comment permissions
 - Notification creation and read state
 - Admin actions and audit logging
@@ -50,8 +49,7 @@ Once the core flows exist, cover:
 2. Report item
 3. Browse and open item
 4. Submit and review claim
-5. Vault intake and handover
-6. Notification acknowledgement
+5. Notification acknowledgement
 
 ## Validation commands
 
@@ -137,21 +135,10 @@ Never use real student records, credentials, or personal images in tests.
 - New private messages, conversation report acknowledgements/reviews, item report decisions, and claim decisions generate in-app notifications with internal links.
 - Verified by the PostgreSQL integration suite: participant/admin authorization, report lifecycle, transcript access, cross-account notification-read denial, notification creation, and unread-state updates.
 
-## Phase 8 vault and physical handover
-
-- Only administrators and Super Administrators can view vault entries, receive eligible approved items, or record handovers.
-- Vault intake requires a secure storage location, updates the item custody state, and cannot create duplicate vault records.
-- Found items in secure storage remain publicly discoverable and claimable. Rejected claims restore the item to its in-vault state.
-- Handover is allowed only to a verified claimant or the owner of a confirmed lost report, and the presented code must match the private code issued to that owner.
-- The code is exposed only through that owner’s `/claims/mine` response and notifications; administrator vault listings and handover history do not expose it.
-- Successful handover creates a handover record, updates the vault/item/lost-report status, and records an audit event. Repeated or direct unverified return actions are rejected.
-- Verified by the PostgreSQL integration suite: unauthorized access, invalid storage location, duplicate intake, code/recipient validation, successful and repeated handover, claimant collection-code visibility, rejected-claim state restoration, and direct lost-report return.
-
 ## Phase 9 responsive/browser smoke
 
-- Checked the public home, item browse, threads, safety-help, and sign-in pages, plus the administrator vault, student records, categories, item reports, matches, and conversation safety pages in a narrow browser viewport.
+- Checked the public home, item browse, threads, safety-help, and sign-in pages, plus administrator student records, categories, item reports, matches, and conversation safety pages in a narrow browser viewport.
 - Each checked page's document width matched its viewport width; no horizontal page overflow was observed.
-- The administrator vault page rendered successfully after seeded-admin sign-in. `POST /api/auth/login`, `GET /api/vault?status=ALL`, and `GET /api/admin/items?status=APPROVED` returned HTTP 200; the browser console had no errors or warnings.
 - The Campus Security placeholder remains outside this responsive smoke scope. The current role model has no security/guard role or matching authorization/API workflow, so completing it requires a separately defined role and permissions design.
 
 ## Phase 10 system integration
@@ -159,9 +146,9 @@ Never use real student records, credentials, or personal images in tests.
 - `npm --workspace backend test` — passed, 12/12 PostgreSQL-backed integration tests.
 - `npm run build` — passed for frontend and backend workspaces.
 - `npm run lint --workspaces` — passed for frontend and backend workspaces.
-- Browser smoke verified public and administrator page rendering, no horizontal overflow on the checked narrow viewports, and successful administrator vault API requests.
-- The frontend Playwright suite covers public browse/filter API integration, narrow-screen overflow checks, unauthenticated admin-route redirection, invalid-login feedback, and seeded-admin vault/API access.
-- The seeded-admin test is skipped unless its test-account email and password are provided through `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD`.
+- Browser smoke verified public and administrator page rendering, no horizontal overflow on the checked narrow viewports, and invalid-login feedback.
+- The frontend Playwright suite covers public browse/filter API integration, narrow-screen overflow checks, old-vault URL redirection, invalid-login feedback, thread deletion, access to Student records from item moderation and match review, and admin access to and submission of lost/found reports.
+- Seeded-admin tests are skipped unless the test-account email and password are provided through `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD`.
 
 ## Phase 11 security/regression review
 
@@ -174,7 +161,7 @@ Never use real student records, credentials, or personal images in tests.
 - `npm run test --workspace frontend` — passed, 5/5 Playwright tests with the seeded administrator credentials configured.
 - `npm run build` and `npm run lint --workspaces` — passed.
 - The backend test run emits a non-failing `pg@8` deprecation warning from `@prisma/adapter-pg` transaction execution; no test failures occurred.
-- Review scope covers the application changes and regression areas listed above; it is not a comprehensive external security audit. Browser coverage for claims, media, and handovers remains limited.
+- Review scope covers the application changes and regression areas listed above; it is not a comprehensive external security audit. Browser coverage for claims and media remains limited.
 
 ## Phase 12 local staging and restore drill
 

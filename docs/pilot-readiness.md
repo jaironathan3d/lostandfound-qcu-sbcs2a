@@ -8,7 +8,7 @@ This runbook documents a safe local backup and isolated restore drill. A separat
 
 - `npm exec --workspace backend -- prisma migrate deploy` applied all 16 existing migrations to `lostandfound_pilot_stage`; `prisma migrate status` reports the schema is up to date.
 - The fictional seed created three `@qcu.test` accounts and five `26-` student records.
-- `npm exec --workspace backend -- tsx --test src/test/*.test.ts` — passed, 12/12 PostgreSQL integration tests against staging with separate temporary file-storage directories. Afterward the seeded users and records remained, and test items, claims, conversations, vault entries, and handovers were all cleaned up.
+- `npm exec --workspace backend -- tsx --test src/test/*.test.ts` — passed, 12/12 PostgreSQL integration tests against staging with separate temporary file-storage directories. Afterward the seeded users and records remained, and test items, claims, and conversations were cleaned up.
 - `E2E_BASE_URL=http://localhost:5174` with the fictional admin test credentials, `npm run test --workspace frontend` — passed, 5/5 Playwright tests.
 - Staging health, administrator login, CORS origin, and frontend returned HTTP 200.
 - The staging archive is `%LOCALAPPDATA%\QCU-LostAndFound\backups\lostandfound-pilot-stage-20261124_172934.dump`, SHA-256 `0B2CA15B9606365D0CBFC4A7FB29A9FCBDB07AE3252ED6B1C7F44E0F553C66E1`. Its restore into `lostandfound_stage_restore_20261124_172934` verified 16 migrations, three fictional users, and five fictional student records. The restore database and archive are retained for inspection.

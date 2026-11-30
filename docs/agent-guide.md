@@ -8,7 +8,7 @@ Build a reliable campus Lost and Found platform. The important domain behaviors 
 
 - A person reports a found item without exposing its hidden verification detail.
 - A potential owner proves ownership through a claim and supporting evidence.
-- A security guard controls custody and handover.
+- Students and staff arrange item returns through the contact and chat features.
 - Administrators retain oversight and an audit trail.
 
 ## Source-of-truth order
@@ -50,17 +50,19 @@ Use narrow searches and inspect the actual call chain. A registered router does 
 
 ### Roles
 
-`STUDENT`, `PROFESSOR`, and `STAFF` can report, browse, claim, and comment. `SECURITY_GUARD` manages custody and handovers. `ADMIN` and `SUPERADMIN` manage administrative operations.
+Students and university staff can report, browse, claim, and comment. `ADMIN` and `SUPERADMIN` manage administrative operations.
 
 Role values in the Prisma enum are uppercase. Frontend route guard values are currently lowercase strings. Preserve or normalize this boundary deliberately; do not compare them casually.
 
 ### Item lifecycle
 
-The intended lifecycle is:
+The active lifecycle is:
 
 ```text
-REPORTED -> IN_VAULT -> CLAIM_PENDING -> VERIFIED -> RETURNED
+REPORTED -> CLAIM_PENDING -> VERIFIED -> RETURNED
 ```
+
+`IN_VAULT` is retained only for legacy records; new workflows do not use it.
 
 ### Claim lifecycle
 
@@ -70,10 +72,6 @@ PENDING -> REJECTED
 ```
 
 Do not expose `hiddenDetail` in public item responses. Use it only in the protected claim-review flow.
-
-### Custody
-
-Every vault entry belongs to one item and one guard, has a unique `referenceCode`, and may have handovers. A handover must record the guard, recipient, reference code, and release time.
 
 ## Safe implementation order
 

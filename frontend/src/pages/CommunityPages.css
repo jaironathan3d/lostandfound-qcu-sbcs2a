@@ -16,15 +16,15 @@
   background: #eaf2ed;
 }
 
-.community-banner a {
+.community-banner a:not(.community-button) {
   color: #287c6d;
-  font-size: 10px;
+  font-size: 12.5px;
   text-decoration: none;
 }
 
 .community-banner h1 {
   margin: 10px 0 4px;
-  font-size: clamp(24px, 3vw, 32px);
+  font-size: clamp(30px, 3.75vw, 40px);
   font-weight: 550;
   letter-spacing: -0.8px;
 }
@@ -32,13 +32,13 @@
 .community-banner p {
   margin: 0;
   color: #75827b;
-  font-size: 11px;
+  font-size: 13.75px;
 }
 
 .community-banner .community-eyebrow {
   margin: 0 0 7px;
   color: #287c6d;
-  font-size: 9px;
+  font-size: 11.25px;
   font-weight: 700;
   letter-spacing: 1.1px;
 }
@@ -55,7 +55,7 @@
   color: white;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   text-decoration: none;
 }
@@ -103,19 +103,19 @@
 .report-photo h2,
 .report-guidance h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: 17.5px;
   font-weight: 650;
 }
 
 .report-form__heading p {
   margin: 4px 0 0;
   color: #87918c;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .report-form__heading > span {
   color: #84918a;
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.8px;
 }
 
@@ -137,7 +137,7 @@
   color: #6b7972;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .report-type-switch button.report-type-switch__active {
@@ -160,14 +160,14 @@
 .report-form legend {
   padding: 0;
   color: #304741;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
 }
 
 .report-help {
   margin: -5px 0 0;
   color: #87918c;
-  font-size: 9px;
+  font-size: 11.25px;
   line-height: 1.5;
 }
 
@@ -176,7 +176,7 @@
   display: grid;
   gap: 6px;
   color: #43564e;
-  font-size: 9px;
+  font-size: 11.25px;
   font-weight: 600;
 }
 
@@ -195,7 +195,7 @@
   background: #fff;
   color: #293d37;
   font: inherit;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .report-form textarea,
@@ -242,7 +242,7 @@
 .report-guidance > p {
   margin: 6px 0 0;
   color: #78857e;
-  font-size: 9px;
+  font-size: 11.25px;
   line-height: 1.6;
 }
 
@@ -256,7 +256,7 @@
   border-radius: 5px;
   background: #f3f6f2;
   color: #91a096;
-  font-size: 30px;
+  font-size: 37.5px;
   object-fit: cover;
 }
 
@@ -296,14 +296,14 @@
   color: #287c6d;
   cursor: pointer;
   font: inherit;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .report-photo small {
   display: block;
   margin-top: 8px;
   color: #89938e;
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .report-guidance {
@@ -315,7 +315,7 @@
   display: block;
   margin-top: 12px;
   color: #43564e;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .report-guidance--plain {
@@ -331,7 +331,7 @@
   border-radius: 5px;
   background: #fff7f5;
   color: #9c3f31;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .report-success {
@@ -356,19 +356,37 @@
 
 .report-success h2 {
   margin: 12px 0 0;
-  font-size: 18px;
+  font-size: 22.5px;
 }
 
 .report-success p {
   max-width: 480px;
   margin: 8px auto 16px;
   color: #77847e;
-  font-size: 11px;
+  font-size: 13.75px;
   line-height: 1.6;
 }
 
 .community-banner--threads {
   min-height: 105px;
+}
+
+.community-banner--threads h1 {
+  font-size: clamp(37.5px, 4vw, 50px);
+}
+
+.community-banner--threads p {
+  font-size: 18.75px;
+}
+
+.community-banner--threads .community-eyebrow {
+  font-size: 15px;
+}
+
+.community-banner--threads .community-button {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 17.5px;
 }
 
 .threads-layout {
@@ -414,7 +432,7 @@
   outline: 0;
   color: #293d37;
   font: inherit;
-  font-size: 9px;
+  font-size: 18.75px;
 }
 
 .thread-filters {
@@ -430,7 +448,7 @@
   color: #718079;
   cursor: pointer;
   font: inherit;
-  font-size: 8px;
+  font-size: 16.25px;
   white-space: nowrap;
 }
 
@@ -442,7 +460,7 @@
 
 .thread-location {
   color: #718079;
-  font-size: 9px;
+  font-size: 16.25px;
   white-space: nowrap;
 }
 
@@ -463,7 +481,7 @@
   align-items: center;
   gap: 10px;
   color: #7d8983;
-  font-size: 8px;
+  font-size: 16.25px;
 }
 
 .thread-card__meta span:first-child {
@@ -471,13 +489,13 @@
   border-radius: 3px;
   background: #f5eee2;
   color: #a77a4b;
-  font-size: 7px;
+  font-size: 12.5px;
   font-weight: 650;
 }
 
 .thread-card h2 {
   margin: 9px 0 5px;
-  font-size: 13px;
+  font-size: 26.25px;
   font-weight: 600;
 }
 
@@ -485,8 +503,8 @@
 .thread-card__reply p {
   margin: 0;
   color: #7b8781;
-  font-size: 9px;
-  line-height: 1.55;
+  font-size: 20px;
+  line-height: 1.6;
 }
 
 .thread-card__reply {
@@ -500,7 +518,7 @@
   display: block;
   margin-bottom: 4px;
   color: #48786f;
-  font-size: 8px;
+  font-size: 17.5px;
 }
 
 .thread-card__actions {
@@ -509,7 +527,7 @@
   gap: 14px;
   margin-top: 12px;
   color: #37786b;
-  font-size: 8px;
+  font-size: 16.25px;
 }
 
 .thread-card__actions button,
@@ -520,7 +538,25 @@
   color: #37786b;
   cursor: pointer;
   font: inherit;
-  font-size: 8px;
+  font-size: 16.25px;
+}
+
+.thread-card__actions .thread-delete-button {
+  margin-left: auto;
+  padding: 7px 10px;
+  border: 1px solid #e8c9c4;
+  border-radius: 4px;
+  background: #fff7f5;
+  color: #9c3f31;
+}
+
+.thread-card__actions .thread-delete-button:hover:not(:disabled) {
+  background: #fce9e5;
+}
+
+.thread-card__actions .thread-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .thread-reply-form {
@@ -538,7 +574,7 @@
   border: 0;
   outline: 0;
   font: inherit;
-  font-size: 9px;
+  font-size: 17.5px;
 }
 
 .thread-reply-form button {
@@ -548,7 +584,7 @@
 .thread-login-prompt {
   margin: 10px 0 0;
   color: #77847e;
-  font-size: 9px;
+  font-size: 17.5px;
 }
 
 .thread-compose {
@@ -557,9 +593,19 @@
   padding: 15px;
 }
 
+.thread-compose label {
+  font-size: 18.75px;
+}
+
+.thread-compose input,
+.thread-compose textarea {
+  min-height: 44px;
+  font-size: 17.5px;
+}
+
 .thread-compose h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: 25px;
 }
 
 .thread-compose .community-button {
@@ -569,7 +615,7 @@
 .thread-status {
   margin: 0;
   color: #287c6d;
-  font-size: 10px;
+  font-size: 17.5px;
 }
 
 .threads-aside {
@@ -591,29 +637,196 @@
 
 .threads-aside h2 {
   margin: 0;
-  font-size: 12px;
+  font-size: 22.5px;
   font-weight: 650;
 }
 
 .threads-aside p {
   margin: 7px 0 0;
   color: #77847e;
-  font-size: 9px;
+  font-size: 17.5px;
   line-height: 1.6;
 }
 
 .threads-aside strong {
   display: block;
   margin-top: 12px;
-  font-size: 9px;
+  font-size: 17.5px;
 }
 
 .threads-aside a:not(.community-button) {
   display: inline-block;
   margin-top: 10px;
   color: #287c6d;
-  font-size: 9px;
+  font-size: 16.25px;
   text-decoration: none;
+}
+
+.thread-comments-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #287c6d;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.thread-comments-trigger:hover {
+  text-decoration: underline;
+}
+
+.thread-dialog-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(25 42 37 / 52%);
+}
+
+.thread-dialog {
+  display: grid;
+  width: min(680px, 100%);
+  max-height: min(86vh, 760px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid #e5eae5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 70px rgb(15 31 25 / 22%);
+}
+
+.thread-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.thread-dialog__header > div {
+  min-width: 0;
+}
+
+.thread-dialog__header span {
+  color: #287c6d;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.thread-dialog__header h2 {
+  margin: 6px 0;
+  color: #263d39;
+  font-size: 27.5px;
+  overflow-wrap: anywhere;
+}
+
+.thread-dialog__header p {
+  margin: 0;
+  color: #77847e;
+  font-size: 17.5px;
+}
+
+.thread-dialog__header button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e3e9e4;
+  border-radius: 6px;
+  background: #fff;
+  color: #52635c;
+  cursor: pointer;
+  font: inherit;
+  font-size: 30px;
+}
+
+.thread-dialog__replies {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 100px;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+
+.thread-dialog__reply {
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #f4f6f3;
+}
+
+.thread-dialog__reply > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.thread-dialog__reply strong {
+  color: #304741;
+  font-size: 18.75px;
+}
+
+.thread-dialog__reply time {
+  color: #84918a;
+  font-size: 15px;
+  text-align: right;
+}
+
+.thread-dialog__reply p,
+.thread-dialog__empty {
+  margin: 6px 0 0;
+  color: #43564e;
+  font-size: 20px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.thread-dialog__compose {
+  padding: 14px 22px 20px;
+  border-top: 1px solid #edf0ed;
+}
+
+.thread-dialog__compose form {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.thread-dialog__compose textarea {
+  width: 100%;
+  min-height: 78px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #dfe7e1;
+  border-radius: 8px;
+  outline: none;
+  color: #293d37;
+  font: inherit;
+  font-size: 18.75px;
+  resize: vertical;
+}
+
+.thread-dialog__compose textarea:focus {
+  border-color: #368a7a;
+  box-shadow: 0 0 0 3px rgb(32 115 102 / 10%);
+}
+
+.thread-dialog__compose > p {
+  margin: 0;
+  color: #77847e;
+  font-size: 18.75px;
+}
+
+.thread-dialog__compose > p a {
+  color: #287c6d;
+  font-weight: 650;
 }
 
 .claims-list {
@@ -632,13 +845,13 @@
 .claims-history-section > h2 {
   margin: 20px 0 2px;
   color: #23332d;
-  font-size: 20px;
+  font-size: 25px;
 }
 
 .claims-history-section > p {
   margin: 0;
   color: #78857e;
-  font-size: 14px;
+  font-size: 17.5px;
 }
 
 .claim-card {
@@ -655,18 +868,18 @@
   border-radius: 9px;
   background: #f7f0dd;
   color: #967440;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 650;
 }
 
 .claim-card h2 {
   margin: 7px 0 3px;
-  font-size: 13px;
+  font-size: 16.25px;
 }
 
 .claim-card h3 {
   margin: 7px 0 3px;
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .claim-card p {
@@ -677,9 +890,9 @@
 
 .claim-document-link {
   color: #2e694d;
-  font-size: 13px;
+  font-size: 16.25px;
   overflow-wrap: anywhere;
-  font-size: 9px;
+  font-size: 11.25px;
   line-height: 1.6;
 }
 
@@ -721,6 +934,26 @@
 
   .community-banner--threads .community-button {
     align-self: flex-start;
+  }
+
+  .thread-dialog-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .thread-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .thread-dialog__header,
+  .thread-dialog__replies {
+    padding-inline: 16px;
+  }
+
+  .thread-dialog__compose {
+    padding: 12px 16px 16px;
   }
 
   .report-layout,

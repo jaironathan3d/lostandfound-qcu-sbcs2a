@@ -45,6 +45,67 @@ test('public categories come from PostgreSQL', async () => {
   assert.ok(categories.length > 0);
 });
 
+test('thread deletion is limited to the author and administrators', async () => {
+  const owner = await prisma.user.create({
+    data: {
+      email: `thread-owner-${Date.now()}@qcu.test`,
+      fullName: 'Integration Thread Owner',
+      role: UserRole.STUDENT,
+    },
+  });
+  const outsider = await prisma.user.create({
+    data: {
+      email: `thread-outsider-${Date.now()}@qcu.test`,
+      fullName: 'Integration Thread Outsider',
+      role: UserRole.STUDENT,
+    },
+  });
+  const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'test-admin@qcu.test' } });
+  const superAdmin = await prisma.user.findUniqueOrThrow({ where: { email: 'test-superadmin@qcu.test' } });
+  const tokenFor = (userId: string) => jwt.sign({}, env.JWT_SECRET, { subject: userId, expiresIn: '1h' });
+  const ownerToken = tokenFor(owner.id);
+  const outsiderToken = tokenFor(outsider.id);
+  const adminToken = tokenFor(admin.id);
+  const superAdminToken = tokenFor(superAdmin.id);
+  const threadIds: string[] = [];
+
+  const createThread = async (title: string) => {
+    const thread = await prisma.communityThread.create({
+      data: { title, body: 'Thread deletion integration coverage', authorId: owner.id },
+    });
+    threadIds.push(thread.id);
+    return thread.id;
+  };
+  const deleteThread = (threadId: string, token?: string) => fetch(`${baseUrl}/threads/${threadId}`, {
+    method: 'DELETE',
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+
+  try {
+    const ownerThreadId = await createThread(`Owner thread ${Date.now()}`);
+    await prisma.communityThreadReply.create({
+      data: { threadId: ownerThreadId, authorId: outsider.id, content: 'A related reply' },
+    });
+    await prisma.threadFollow.create({ data: { threadId: ownerThreadId, userId: outsider.id } });
+
+    assert.equal((await deleteThread(ownerThreadId)).status, 401);
+    assert.equal((await deleteThread(ownerThreadId, outsiderToken)).status, 403);
+    assert.equal((await deleteThread(ownerThreadId, ownerToken)).status, 204);
+    assert.equal(await prisma.communityThreadReply.count({ where: { threadId: ownerThreadId } }), 0);
+    assert.equal(await prisma.threadFollow.count({ where: { threadId: ownerThreadId } }), 0);
+
+    const adminThreadId = await createThread(`Admin thread ${Date.now()}`);
+    assert.equal((await deleteThread(adminThreadId, adminToken)).status, 204);
+
+    const superAdminThreadId = await createThread(`Super admin thread ${Date.now()}`);
+    assert.equal((await deleteThread(superAdminThreadId, superAdminToken)).status, 204);
+    assert.equal((await deleteThread(superAdminThreadId, superAdminToken)).status, 404);
+  } finally {
+    await prisma.communityThread.deleteMany({ where: { id: { in: threadIds } } });
+    await prisma.user.deleteMany({ where: { id: { in: [owner.id, outsider.id] } } });
+  }
+});
+
 test('administrator category management enforces uniqueness and protects used categories', async () => {
   const adminLogin = await fetch(`${baseUrl}/auth/login`, {
     method: 'POST',
@@ -1071,287 +1132,6 @@ test('conversation reports are participant-only, admin-investigated, and notific
   }
 });
 
-test('vault intake and code-verified handovers enforce ownership and preserve item lifecycle', async () => {
-  const adminLogin = await fetch(`${baseUrl}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'test-admin@qcu.test', password: 'QcuTest!2026' }),
-  });
-  assert.equal(adminLogin.status, 200);
-  const { token: adminToken } = await adminLogin.json() as { token: string };
-  const studentLogin = await fetch(`${baseUrl}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'test-student-1@qcu.test', password: 'QcuTest!2026' }),
-  });
-  assert.equal(studentLogin.status, 200);
-  const { token: studentToken } = await studentLogin.json() as { token: string };
-
-  const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'test-admin@qcu.test' } });
-  const student = await prisma.user.findUniqueOrThrow({ where: { email: 'test-student-1@qcu.test' } });
-  const owner = await prisma.user.create({
-    data: {
-      email: `vault-owner-${Date.now()}@qcu.test`,
-      fullName: 'Integration Vault Owner',
-      role: UserRole.STUDENT,
-    },
-  });
-  const ownerToken = jwt.sign({}, env.JWT_SECRET, { subject: owner.id, expiresIn: '1h' });
-  const marker = `Vault phase 8 ${Date.now()}`;
-  const itemIds: string[] = [];
-
-  const createItem = async (type: ReportType, status: ItemStatus, reporterId: string, lostStatus = LostItemStatus.OPEN) => {
-    const item = await prisma.item.create({
-      data: {
-        title: `${marker} ${type} ${itemIds.length}`,
-        description: 'Integration item for vault intake and handover',
-        hiddenDetail: 'Private item detail',
-        building: 'Integration test',
-        reportType: type,
-        status,
-        reviewStatus: ItemReviewStatus.APPROVED,
-        lostItemStatus: lostStatus,
-        reporterId,
-      },
-    });
-    itemIds.push(item.id);
-    return item;
-  };
-
-  try {
-    assert.equal((await fetch(`${baseUrl}/vault`)).status, 401);
-    assert.equal((await fetch(`${baseUrl}/vault`, {
-      headers: { Authorization: `Bearer ${studentToken}` },
-    })).status, 403);
-
-    const claimedFoundItem = await createItem(ReportType.FOUND, ItemStatus.VERIFIED, admin.id);
-    const verifiedClaim = await prisma.claim.create({
-      data: {
-        itemId: claimedFoundItem.id,
-        claimerId: owner.id,
-        hiddenDetailAnswer: 'Distinct ownership detail',
-        lastSeen: 'Library',
-        status: ClaimStatus.VERIFIED,
-      },
-    });
-
-    const missingLocation = await fetch(`${baseUrl}/vault`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ itemId: claimedFoundItem.id, storageLocation: 'x' }),
-    });
-    assert.equal(missingLocation.status, 400);
-
-    const intakeResponse = await fetch(`${baseUrl}/vault`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ itemId: claimedFoundItem.id, storageLocation: 'Campus security office' }),
-    });
-    assert.equal(intakeResponse.status, 201);
-    const vaultRecord = await intakeResponse.json() as { id: string };
-    const storedEntry = await prisma.vaultEntry.findUniqueOrThrow({ where: { id: vaultRecord.id } });
-    assert.match(storedEntry.referenceCode, /^QCU-[A-F0-9]{16}$/);
-
-    const duplicateIntake = await fetch(`${baseUrl}/vault`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ itemId: claimedFoundItem.id, storageLocation: 'Campus security office' }),
-    });
-    assert.equal(duplicateIntake.status, 409);
-
-    const vaultResponse = await fetch(`${baseUrl}/vault?status=ACTIVE`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
-    assert.equal(vaultResponse.status, 200);
-    const vaultData = await vaultResponse.json() as {
-      counts: { ACTIVE: number };
-      entries: Array<{ id: string; eligibleRecipients: Array<{ id: string }> }>;
-    };
-    const activeRecord = vaultData.entries.find((entry) => entry.id === vaultRecord.id);
-    assert.ok(activeRecord);
-    assert.ok(activeRecord.eligibleRecipients.some((recipient) => recipient.id === owner.id));
-    assert.equal('referenceCode' in (activeRecord as object), false);
-    assert.equal(vaultData.counts.ACTIVE >= 1, true);
-
-    const ownerClaims = await fetch(`${baseUrl}/claims/mine`, {
-      headers: { Authorization: `Bearer ${ownerToken}` },
-    });
-    const ownerHistory = await ownerClaims.json() as {
-      claims: Array<{
-        id: string;
-        handover: { code: string; storageLocation: string | null } | null;
-        handoverCompleted: boolean;
-      }>;
-    };
-    const ownerClaim = ownerHistory.claims.find((claim) => claim.id === verifiedClaim.id);
-    assert.equal(ownerClaim?.handover?.code, storedEntry.referenceCode);
-    assert.equal(ownerClaim?.handover?.storageLocation, 'Campus security office');
-    assert.equal(ownerClaim?.handoverCompleted, false);
-
-    const invalidCode = await fetch(`${baseUrl}/vault/${vaultRecord.id}/handovers`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ recipientId: owner.id, referenceCode: 'QCU-WRONG-CODE' }),
-    });
-    assert.equal(invalidCode.status, 400);
-    const invalidRecipient = await fetch(`${baseUrl}/vault/${vaultRecord.id}/handovers`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ recipientId: admin.id, referenceCode: storedEntry.referenceCode }),
-    });
-    assert.equal(invalidRecipient.status, 409);
-
-    const handoverResponse = await fetch(`${baseUrl}/vault/${vaultRecord.id}/handovers`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ recipientId: owner.id, referenceCode: storedEntry.referenceCode.toLowerCase() }),
-    });
-    assert.equal(handoverResponse.status, 200);
-    const handover = await handoverResponse.json() as { id: string; recipient: { id: string } };
-    assert.equal(handover.recipient.id, owner.id);
-    assert.equal((await prisma.handover.findUniqueOrThrow({ where: { id: handover.id } })).releasedToId, owner.id);
-    assert.equal((await prisma.item.findUniqueOrThrow({ where: { id: claimedFoundItem.id } })).status, ItemStatus.RETURNED);
-    assert.ok((await prisma.vaultEntry.findUniqueOrThrow({ where: { id: vaultRecord.id } })).releasedAt);
-
-    const repeatedHandover = await fetch(`${baseUrl}/vault/${vaultRecord.id}/handovers`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ recipientId: owner.id, referenceCode: storedEntry.referenceCode }),
-    });
-    assert.equal(repeatedHandover.status, 409);
-
-    const completedClaimResponse = await fetch(`${baseUrl}/claims/mine`, {
-      headers: { Authorization: `Bearer ${ownerToken}` },
-    });
-    const completedClaims = await completedClaimResponse.json() as {
-      claims: Array<{ id: string; handover: unknown; handoverCompleted: boolean }>;
-    };
-    const completedClaim = completedClaims.claims.find((claim) => claim.id === verifiedClaim.id);
-    assert.equal(completedClaim?.handover, null);
-    assert.equal(completedClaim?.handoverCompleted, true);
-
-    const notificationResponse = await fetch(`${baseUrl}/notifications`, {
-      headers: { Authorization: `Bearer ${ownerToken}` },
-    });
-    const notifications = await notificationResponse.json() as {
-      notifications: Array<{ message: string }>;
-    };
-    assert.ok(notifications.notifications.some((notification) => notification.message.includes(storedEntry.referenceCode)));
-    const releasedEntriesResponse = await fetch(`${baseUrl}/vault?status=RELEASED`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
-    const releasedEntries = await releasedEntriesResponse.json() as {
-      entries: Array<{ id: string; handovers: Array<{ recipient: { id: string } }> }>;
-    };
-    const releasedEntry = releasedEntries.entries.find((entry) => entry.id === vaultRecord.id);
-    assert.equal(releasedEntry?.handovers[0].recipient.id, owner.id);
-
-    const intakeCandidate = await createItem(ReportType.FOUND, ItemStatus.REPORTED, admin.id);
-    const candidateIntake = await fetch(`${baseUrl}/vault`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ itemId: intakeCandidate.id, storageLocation: 'Campus security office' }),
-    });
-    assert.equal(candidateIntake.status, 201);
-    assert.equal((await prisma.item.findUniqueOrThrow({ where: { id: intakeCandidate.id } })).status, ItemStatus.IN_VAULT);
-    const visibleVaultItem = await fetch(`${baseUrl}/items?q=${encodeURIComponent(intakeCandidate.title)}`);
-    const visibleItems = await visibleVaultItem.json() as { items: Array<{ id: string }> };
-    assert.ok(visibleItems.items.some((entry) => entry.id === intakeCandidate.id));
-
-    const claimResponse = await fetch(`${baseUrl}/claims`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${studentToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        itemId: intakeCandidate.id,
-        hiddenDetailAnswer: 'A distinctive mark and contents confirm ownership',
-        lastSeen: 'Library on the afternoon of the event',
-      }),
-    });
-    assert.equal(claimResponse.status, 201);
-    const pendingClaim = await claimResponse.json() as { id: string };
-    const rejectClaim = await fetch(`${baseUrl}/admin/claims/${pendingClaim.id}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ decision: 'reject' }),
-    });
-    assert.equal(rejectClaim.status, 200);
-    assert.equal((await prisma.item.findUniqueOrThrow({ where: { id: intakeCandidate.id } })).status, ItemStatus.IN_VAULT);
-
-    const lostReport = await createItem(ReportType.LOST, ItemStatus.REPORTED, owner.id);
-    const markFound = await fetch(`${baseUrl}/admin/items/${lostReport.id}/resolution`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ action: 'mark-found', resolutionLocation: 'Campus security office' }),
-    });
-    assert.equal(markFound.status, 200);
-    const lostReportEntry = await prisma.vaultEntry.findUniqueOrThrow({ where: { itemId: lostReport.id } });
-    assert.equal((await prisma.item.findUniqueOrThrow({ where: { id: lostReport.id } })).status, ItemStatus.IN_VAULT);
-    const lostReportHandover = await fetch(`${baseUrl}/vault/${lostReportEntry.id}/handovers`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ recipientId: owner.id, referenceCode: lostReportEntry.referenceCode }),
-    });
-    assert.equal(lostReportHandover.status, 200);
-    const returnedLostReport = await prisma.item.findUniqueOrThrow({ where: { id: lostReport.id } });
-    assert.equal(returnedLostReport.lostItemStatus, LostItemStatus.RETURNED);
-    assert.equal(returnedLostReport.status, ItemStatus.RETURNED);
-
-    const bypassHandover = await fetch(`${baseUrl}/admin/items/${lostReport.id}/resolution`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ action: 'mark-returned' }),
-    });
-    assert.equal(bypassHandover.status, 409);
-  } finally {
-    await prisma.notification.deleteMany({
-      where: {
-        userId: { in: [admin.id, student.id, owner.id] },
-        message: { contains: marker },
-      },
-    });
-    const claims = await prisma.claim.findMany({ where: { itemId: { in: itemIds } }, select: { id: true } });
-    await prisma.claim.deleteMany({ where: { id: { in: claims.map((claim) => claim.id) } } });
-    await prisma.vaultEntry.deleteMany({ where: { itemId: { in: itemIds } } });
-    await prisma.item.deleteMany({ where: { id: { in: itemIds } } });
-    await prisma.user.deleteMany({ where: { id: owner.id } });
-  }
+test('vault API is no longer registered', async () => {
+  assert.equal((await fetch(`${baseUrl}/vault`)).status, 404);
 });

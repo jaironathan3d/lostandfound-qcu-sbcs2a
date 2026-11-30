@@ -16,7 +16,6 @@ import { requireRoles } from '../../middlewares/requireRoles';
 import { getItemMediaAccessPath } from '../../lib/itemMedia';
 import { getClaimDocumentAccessPath, removeStoredClaimDocuments } from '../../lib/claimDocuments';
 import { createNotification } from '../../lib/createNotification';
-import { createVaultReferenceCode } from '../../lib/vaultReferenceCode';
 
 export const adminRouter = Router();
 
@@ -339,9 +338,9 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
   }
   if (
     !isRecord(req.body)
-    || (req.body.action !== 'mark-found' && req.body.action !== 'mark-returned')
+    || req.body.action !== 'mark-found'
   ) {
-    res.status(400).json({ message: 'Choose a valid lost-item resolution.' });
+    res.status(400).json({ message: 'Choose the mark-found action.' });
     return;
   }
   const itemId = req.params.itemId;
@@ -350,17 +349,12 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
     return;
   }
 
-  const markingFound = req.body.action === 'mark-found';
-  if (!markingFound) {
-    res.status(409).json({ message: 'Record physical returns from the vault dashboard so the handover is audited.' });
-    return;
-  }
   const resolutionLocation = req.body.resolutionLocation;
   const foundItemId = typeof req.body.foundItemId === 'string' && req.body.foundItemId.trim()
     ? req.body.foundItemId.trim()
     : undefined;
   if (
-    (markingFound && (typeof resolutionLocation !== 'string' || resolutionLocation.trim().length < 2 || resolutionLocation.trim().length > 120))
+    (typeof resolutionLocation !== 'string' || resolutionLocation.trim().length < 2 || resolutionLocation.trim().length > 120)
     || (req.body.foundItemId !== undefined && req.body.foundItemId !== null && req.body.foundItemId !== '' && !foundItemId)
   ) {
     res.status(400).json({ message: 'Provide a collection location and a valid optional found-item report.' });
@@ -384,9 +378,8 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
       let foundItem: {
         id: string;
         status: ItemStatus;
-        vaultEntry: { id: string; referenceCode: string } | null;
       } | null = null;
-      if (markingFound && foundItemId) {
+      if (foundItemId) {
         foundItem = await transaction.item.findFirst({
           where: {
             id: foundItemId,
@@ -398,7 +391,6 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
           select: {
             id: true,
             status: true,
-            vaultEntry: { select: { id: true, referenceCode: true } },
           },
         });
         if (!foundItem) return { kind: 'invalid-found-item' as const };
@@ -414,7 +406,6 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
           lostItemStatus: LostItemStatus.OPEN,
         },
         data: {
-          ...(!foundItem ? { status: ItemStatus.IN_VAULT, custodyLocation: location } : {}),
           lostItemStatus: nextStatus,
           resolutionLocation: location,
           matchedFoundItemId: foundItem?.id,
@@ -443,23 +434,6 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
             status: ClaimStatus.VERIFIED,
           },
         });
-        if (!foundItem.vaultEntry) {
-          await transaction.vaultEntry.create({
-            data: {
-              itemId: foundItem.id,
-              guardId: req.authUserId!,
-              referenceCode: createVaultReferenceCode(),
-            },
-          });
-        }
-      } else {
-        await transaction.vaultEntry.create({
-          data: {
-            itemId: lostItem.id,
-            guardId: req.authUserId!,
-            referenceCode: createVaultReferenceCode(),
-          },
-        });
       }
 
       await transaction.auditLog.create({
@@ -470,19 +444,13 @@ adminRouter.patch('/items/:itemId/resolution', ...requireAdmin, async (req, res)
           entityId: lostItem.id,
         },
       });
-      if (markingFound) {
-        const vaultEntry = await transaction.vaultEntry.findUniqueOrThrow({
-          where: { itemId: foundItem?.id ?? lostItem.id },
-          select: { referenceCode: true },
-        });
-        await transaction.notification.create({
-          data: {
-            userId: lostItem.reporterId,
-            message: `Your lost-item report “${lostItem.title}” was marked found at ${location}. Your handover code is ${vaultEntry.referenceCode}.`,
-            href: '/my-claims',
-          },
-        });
-      }
+      await transaction.notification.create({
+        data: {
+          userId: lostItem.reporterId,
+          message: `Your lost-item report “${lostItem.title}” was marked found at ${location}.`,
+          href: '/my-claims',
+        },
+      });
       return { kind: 'updated' as const, status: nextStatus, location };
     });
 
@@ -627,7 +595,6 @@ adminRouter.patch('/matches/:matchId', ...requireAdmin, async (req, res) => {
               status: true,
               reviewStatus: true,
               reportType: true,
-              vaultEntry: { select: { referenceCode: true } },
             },
           },
         },
@@ -706,13 +673,10 @@ adminRouter.patch('/matches/:matchId', ...requireAdmin, async (req, res) => {
         },
       });
       if (approve) {
-        const code = suggestion.foundItem?.vaultEntry?.referenceCode;
         await transaction.notification.create({
           data: {
             userId: suggestion.lostItem.reporterId,
-            message: code
-              ? `Your lost item “${suggestion.lostItem.title}” was confirmed found at ${location}. Your handover code is ${code}.`
-              : `Your lost item “${suggestion.lostItem.title}” was confirmed found. Collection location: ${location}`,
+            message: `Your lost item “${suggestion.lostItem.title}” was confirmed found. Collection location: ${location}`,
             href: '/my-claims',
           },
         });
@@ -848,8 +812,6 @@ adminRouter.patch('/claims/:claimId', ...requireAdmin, async (req, res) => {
           item: {
             select: {
               title: true,
-              custodyLocation: true,
-              vaultEntry: { select: { referenceCode: true, releasedAt: true } },
             },
           },
         },
@@ -859,13 +821,7 @@ adminRouter.patch('/claims/:claimId', ...requireAdmin, async (req, res) => {
 
       const itemUpdate = await transaction.item.updateMany({
         where: { id: claim.itemId, status: ItemStatus.CLAIM_PENDING },
-        data: {
-          status: approved
-            ? ItemStatus.VERIFIED
-            : claim.item.vaultEntry && !claim.item.vaultEntry.releasedAt
-              ? ItemStatus.IN_VAULT
-              : ItemStatus.REPORTED,
-        },
+        data: { status: approved ? ItemStatus.VERIFIED : ItemStatus.REPORTED },
       });
       if (itemUpdate.count !== 1) throw new ClaimReviewConflict();
 
@@ -886,9 +842,7 @@ adminRouter.patch('/claims/:claimId', ...requireAdmin, async (req, res) => {
       await createNotification(
         transaction,
         claim.claimerId,
-        approved && claim.item.vaultEntry && !claim.item.vaultEntry.releasedAt
-          ? `Your claim for "${claim.item.title}" was approved. Collect it at ${claim.item.custodyLocation || 'the campus vault'} using handover code ${claim.item.vaultEntry.referenceCode}.`
-          : `Your claim for "${claim.item.title}" was ${approved ? 'approved' : 'rejected'}.`,
+        `Your claim for "${claim.item.title}" was ${approved ? 'approved' : 'rejected'}.`,
         '/my-claims',
       );
       return 'updated';

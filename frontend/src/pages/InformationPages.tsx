@@ -31,7 +31,7 @@ export const HowItWorksPage = () => (
           <span className="info-step__number">03</span>
           <span className="info-step__icon" aria-hidden="true">✓</span>
           <h2>Verify and reunite</h2>
-          <p>Confirm ownership using details that are not public, then arrange a safe handover on campus.</p>
+          <p>Confirm ownership using details that are not public, then arrange a safe return on campus.</p>
           <Link to="/safety-help">Read safety tips <span aria-hidden="true">→</span></Link>
         </article>
       </section>
@@ -74,7 +74,7 @@ export const SafetyHelpPage = () => (
           <span className="info-step__number">03</span>
           <span className="info-step__icon" aria-hidden="true">✓</span>
           <h2>Verify and reunite</h2>
-          <p>Confirm ownership with more than one detail, then arrange a safe handover.</p>
+          <p>Confirm ownership with more than one detail, then arrange a safe return.</p>
           <Link to="/threads">Join a thread <span aria-hidden="true">→</span></Link>
         </article>
       </section>
@@ -97,8 +97,8 @@ export const SafetyHelpPage = () => (
         <article className="safety-tip">
           <span className="safety-tip__icon" aria-hidden="true">03</span>
           <div>
-            <h2>Choose a public campus handover</h2>
-            <p>Meet in a well-lit, staffed public area during campus hours. For valuables, consider arranging the handover through campus security.</p>
+            <h2>Choose a safe campus meeting place</h2>
+            <p>Meet in a well-lit, staffed public area during campus hours. For valuable items, arrange the meeting with a campus staff member present.</p>
           </div>
         </article>
         <article className="safety-tip">

@@ -22,14 +22,14 @@
 .my-reports-eyebrow {
   margin: 0 0 8px;
   color: #668075;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: .12em;
 }
 
 .my-reports-heading h1 {
   margin: 0;
-  font-size: clamp(32px, 5vw, 46px);
+  font-size: clamp(40px, 6.25vw, 57.5px);
 }
 
 .my-reports-heading p:not(.my-reports-eyebrow) {
@@ -76,7 +76,7 @@
   align-items: center;
   gap: 8px;
   color: #718078;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .my-report-status {
@@ -99,7 +99,7 @@
 
 .my-report-card h2 {
   margin: 8px 0 4px;
-  font-size: 20px;
+  font-size: 25px;
 }
 
 .my-report-card p {
@@ -120,7 +120,7 @@
   color: #923d35;
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 16.25px;
   font-weight: 700;
 }
 

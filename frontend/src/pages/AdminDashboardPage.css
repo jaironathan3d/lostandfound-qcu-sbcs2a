@@ -21,14 +21,14 @@
 .admin-eyebrow {
   margin: 0 0 10px;
   color: #668075;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: .12em;
 }
 
 .admin-heading h1 {
   margin: 0;
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: clamp(40px, 6.25vw, 60px);
   letter-spacing: -.04em;
 }
 
@@ -84,7 +84,7 @@
 
 .admin-summary__card strong {
   color: #23332d;
-  font-size: 28px;
+  font-size: 35px;
 }
 
 .admin-claims-heading {
@@ -95,7 +95,7 @@
 
 .admin-claims-heading h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 30px;
 }
 
 .admin-claims-heading button,
@@ -164,14 +164,14 @@
 
 .admin-claim__header h3 {
   margin: 8px 0 5px;
-  font-size: 22px;
+  font-size: 27.5px;
 }
 
 .admin-claim__header p,
 .admin-claim__header time {
   margin: 0;
   color: #718078;
-  font-size: 13px;
+  font-size: 16.25px;
 }
 
 .admin-status {
@@ -180,7 +180,7 @@
   border-radius: 20px;
   background: #fff4d6;
   color: #76591a;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -204,7 +204,7 @@
 .admin-claim__grid h4 {
   margin: 14px 0 6px;
   color: #60736a;
-  font-size: 12px;
+  font-size: 15px;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -239,7 +239,7 @@
   display: grid;
   gap: 6px;
   color: #456251;
-  font-size: 12px;
+  font-size: 15px;
   text-decoration: none;
 }
 
@@ -277,7 +277,7 @@
 .admin-claim__actions p {
   margin: 0;
   color: #718078;
-  font-size: 13px;
+  font-size: 16.25px;
 }
 
 .admin-claim__actions > label {
@@ -285,7 +285,7 @@
   flex: 1;
   gap: 6px;
   color: #52675b;
-  font-size: 13px;
+  font-size: 16.25px;
   font-weight: 700;
 }
 
@@ -377,7 +377,7 @@
     flex-direction: column-reverse;
     gap: 6px;
     padding: 12px;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .admin-claim {

@@ -22,7 +22,7 @@
 .info-eyebrow {
   margin: 0 0 10px;
   color: #287c6d;
-  font-size: 9px;
+  font-size: 11.25px;
   font-weight: 700;
   letter-spacing: 1.15px;
 }
@@ -30,7 +30,7 @@
 .info-intro h1 {
   margin: 0;
   color: #304741;
-  font-size: clamp(30px, 4vw, 42px);
+  font-size: clamp(37.5px, 5vw, 52.5px);
   font-weight: 550;
   letter-spacing: -1.3px;
 }
@@ -38,7 +38,7 @@
 .info-intro > p:last-child {
   margin: 12px auto 0;
   color: #788781;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -62,7 +62,7 @@
   top: 17px;
   right: 17px;
   color: #9aa8a0;
-  font-size: 9px;
+  font-size: 11.25px;
   font-weight: 650;
   letter-spacing: 0.6px;
 }
@@ -75,14 +75,14 @@
   border-radius: 50%;
   background: #eaf2ed;
   color: #287c6d;
-  font-size: 18px;
+  font-size: 22.5px;
 }
 
 .info-step h2,
 .safety-tip h2 {
   margin: 17px 0 7px;
   color: #304741;
-  font-size: 14px;
+  font-size: 17.5px;
   font-weight: 650;
 }
 
@@ -90,7 +90,7 @@
 .safety-tip p {
   margin: 0;
   color: #75827b;
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.7;
 }
 
@@ -98,7 +98,7 @@
   display: inline-block;
   margin-top: 15px;
   color: #207366;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   text-decoration: none;
 }
@@ -117,14 +117,14 @@
 
 .info-note > strong {
   color: #304741;
-  font-size: 11px;
+  font-size: 13.75px;
 }
 
 .info-note > p {
   max-width: 740px;
   margin: 5px 0 0;
   color: #71817a;
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.7;
 }
 
@@ -154,7 +154,7 @@
   border-radius: 50%;
   background: #eaf2ed;
   color: #287c6d;
-  font-size: 9px;
+  font-size: 11.25px;
   font-weight: 700;
 }
 
@@ -183,7 +183,7 @@
   border-radius: 5px;
   background: #207366;
   color: #fff;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   text-decoration: none;
 }

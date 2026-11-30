@@ -21,15 +21,14 @@ These prefixes are registered in `backend/src/routes/index.ts`:
 | `/users` | User profile and user administration support | Router exists; handlers TODO |
 | `/items` | Report, browse, detail, and item lifecycle | Router exists; handlers TODO |
 | `/claims` | Submit, review, approve, and reject claims | Router exists; handlers TODO |
-| `/threads` | Item discussion threads and comments | Router exists; handlers TODO |
+| `/threads` | Community threads, replies, follows, and deletion | Thread operations are implemented |
 | `/notifications` | List/read notification state | Router exists; handlers TODO |
-| `/vault` | Custody records and handovers | Router exists; handlers TODO |
 | `/admin` | Moderation and audit operations | Router exists; handlers TODO |
 | `/student-records` | Campus identity/record lookup | Router exists; handlers TODO |
 
 Do not invent an endpoint as implemented from this table. Confirm the route handler, validation, and persistence code before using it from the frontend.
 
-## Implemented endpoint
+## Implemented endpoints
 
 ### `GET /api/health`
 
@@ -40,6 +39,12 @@ Response:
   "status": "ok"
 }
 ```
+
+### `DELETE /api/threads/:threadId`
+
+Requires a bearer token. The thread author, an `ADMIN`, or a `SUPER_ADMIN` may delete it.
+Successful deletion returns `204 No Content` and removes the thread's replies and follows.
+Unauthenticated requests return `401`; other students receive `403`; missing threads return `404`.
 
 ## Planned resource operations
 
@@ -52,7 +57,6 @@ The following operation names describe the intended contract, not completed endp
 | Claims | create claim, list mine, review claim, approve/reject |
 | Threads | get thread, add comment, moderate comment |
 | Notifications | list unread/read, mark read |
-| Vault | intake item, list custody, create handover, release item |
 | Admin | manage users/categories/records, inspect audit log |
 
 When implementing one of these, choose resource-oriented paths and HTTP methods consistently, for example `GET /items`, `GET /items/:itemId`, and `POST /items`. Document the final path here before wiring frontend calls.

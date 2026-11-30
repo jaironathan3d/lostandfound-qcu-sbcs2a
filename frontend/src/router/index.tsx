@@ -11,7 +11,6 @@ import { AdminItemMatchesPage } from '../pages/AdminItemMatchesPage';
 import { AdminStudentRecordsPage } from '../pages/AdminStudentRecordsPage';
 import { AdminCategoriesPage } from '../pages/AdminCategoriesPage';
 import { AdminConversationReportsPage } from '../pages/AdminConversationReportsPage';
-import { AdminVaultPage } from '../pages/AdminVaultPage';
 import { MessagesPage } from '../pages/MessagesPage';
 import { MyReportsPage } from '../pages/MyReportsPage';
 
@@ -43,7 +42,7 @@ export const appRouter = createBrowserRouter([
       {
         path: 'report-item',
         element: (
-          <RoleGuard allowedRoles={['student']}>
+          <RoleGuard allowedRoles={['student', 'admin', 'super_admin']}>
             <ReportItemPage />
           </RoleGuard>
         ),
@@ -98,11 +97,7 @@ export const appRouter = createBrowserRouter([
       },
       {
         path: 'admin-dashboard/vault',
-        element: (
-          <RoleGuard allowedRoles={['admin', 'super_admin']}>
-            <AdminVaultPage />
-          </RoleGuard>
-        ),
+        element: <Navigate to="/admin-dashboard" replace />,
       },
       {
         path: 'admin-dashboard/students',
