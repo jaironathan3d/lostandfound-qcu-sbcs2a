@@ -260,6 +260,54 @@ test('the removed vault URL no longer opens a vault page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Vault & physical handover' })).toHaveCount(0);
 });
 
+test('signup legal documents open in dialogs without clearing form values', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByRole('textbox', { name: 'Full name' }).fill('E2E Signup User');
+  await page.getByRole('textbox', { name: 'CCS student number' }).fill('24-5678');
+  await page.getByRole('textbox', { name: 'Course / program' }).fill('BSCS');
+  await page.getByRole('combobox', { name: 'Year level' }).selectOption('2nd Year');
+  await page.getByRole('textbox', { name: 'University email' }).fill('signup-e2e@qcu.test');
+  await page.getByLabel('Password', { exact: true }).fill('E2eSignup!2026');
+  await page.getByLabel('Confirm password').fill('E2eSignup!2026');
+
+  await page.getByRole('button', { name: 'Terms of Service' }).click();
+  await expect(page.getByRole('dialog', { name: 'Terms of Service' })).toBeVisible();
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.getByRole('textbox', { name: 'Full name' })).toHaveValue('E2E Signup User');
+  await expect(page.getByRole('textbox', { name: 'CCS student number' })).toHaveValue('24-5678');
+  await page.getByRole('button', { name: 'Close Terms of Service' }).click();
+
+  await page.getByRole('button', { name: 'Privacy Notice' }).click();
+  await expect(page.getByRole('dialog', { name: 'Privacy Notice' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Full name' })).toHaveValue('E2E Signup User');
+  await expect(page.getByRole('textbox', { name: 'University email' })).toHaveValue('signup-e2e@qcu.test');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveValue('E2eSignup!2026');
+  await expect(page.getByLabel('Confirm password')).toHaveValue('E2eSignup!2026');
+});
+
+test('safety, terms, and privacy body text shares readable sizing and legal pages use a single column', async ({ page }) => {
+  const bodyFontSizes: string[] = [];
+
+  for (const [route, selector] of [
+    ['/safety-help', '.safety-tip p'],
+    ['/terms', '.legal-content p'],
+    ['/privacy', '.legal-content p'],
+  ]) {
+    await page.goto(route);
+    const body = page.locator(selector).first();
+    await expect(body).toBeVisible();
+    bodyFontSizes.push(await body.evaluate((element) => getComputedStyle(element).fontSize));
+  }
+
+  expect(new Set(bodyFontSizes).size).toBe(1);
+  expect(Number.parseFloat(bodyFontSizes[0])).toBeGreaterThanOrEqual(16);
+  await page.goto('/terms');
+  await expect(page.locator('.legal-content')).toBeVisible();
+  await expect(page.locator('.info-steps')).toHaveCount(0);
+});
+
 test('invalid login displays an accessible error', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('textbox', { name: 'Email address' }).fill('invalid-e2e@qcu.test');

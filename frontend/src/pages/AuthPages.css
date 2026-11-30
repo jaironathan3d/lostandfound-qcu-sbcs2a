@@ -256,8 +256,20 @@
 }
 
 .auth-terms {
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
   line-height: 1.6;
+}
+
+.auth-terms label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: inherit;
 }
 
 .auth-terms input,
@@ -266,7 +278,20 @@
   accent-color: var(--auth-green);
 }
 
-.auth-terms a,
+.auth-terms button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #207366;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-terms button:hover,
+.auth-remember a:hover {
+  text-decoration: underline;
+}
+
 .auth-remember a {
   color: #207366;
   text-decoration: none;

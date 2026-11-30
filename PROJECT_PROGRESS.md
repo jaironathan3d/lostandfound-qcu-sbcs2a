@@ -129,8 +129,8 @@ Current phase: **Phase 12 — Pilot Testing Preparation**. A local isolated stag
 - Workspace build: passed after focused fixes.
 - Workspace lint: passed after focused fixes.
 - Phase 9 responsive smoke: public home, item browse, threads, safety-help, sign-in, and administrator student-record, category, item-report, match, and conversation pages rendered at narrow viewport sizes without horizontal page overflow.
-- Phase 10 integration verification after vault removal: backend integration tests passed (13/13), Playwright passed (9/9), frontend production build passed, and backend/frontend lint passed.
-- Added Playwright coverage for public browse/filter behavior, 390px responsive layout checks, old-vault URL redirection, invalid-login feedback, admin student-record navigation, admin lost/found report access, report submission, and thread deletion.
+- Phase 10 integration verification after vault removal: backend integration tests passed (13/13), Playwright passed (11/11), frontend production build passed, and backend/frontend lint passed.
+- Added Playwright coverage for public browse/filter behavior, 390px responsive layout checks, old-vault URL redirection, invalid-login feedback, admin student-record navigation, admin lost/found report access, report submission, thread deletion, and signup legal-dialog state preservation.
 - Upgraded Prisma to 7.10.1 with the PostgreSQL driver adapter and Prisma config; build, migration status, and all 12 PostgreSQL integration tests pass. All 16 existing migrations are present and the schema is up to date; no reset or new migration was run.
 - Full and production `npm audit` both report 0 vulnerabilities after the Prisma upgrade and Effect override.
 - Phase 11 security review found no actionable vulnerabilities in the reviewed application changes. The final regression run passes; one non-failing `pg@8` deprecation warning originates in `@prisma/adapter-pg` transaction execution and should be monitored for upstream fixes.

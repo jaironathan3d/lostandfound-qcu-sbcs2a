@@ -147,7 +147,7 @@ Never use real student records, credentials, or personal images in tests.
 - `npm run build` — passed for frontend and backend workspaces.
 - `npm run lint --workspaces` — passed for frontend and backend workspaces.
 - Browser smoke verified public and administrator page rendering, no horizontal overflow on the checked narrow viewports, and invalid-login feedback.
-- The frontend Playwright suite covers public browse/filter API integration, narrow-screen overflow checks, old-vault URL redirection, invalid-login feedback, thread deletion, access to Student records from item moderation and match review, and admin access to and submission of lost/found reports.
+- The frontend Playwright suite covers public browse/filter API integration, narrow-screen overflow checks, old-vault URL redirection, invalid-login feedback, thread deletion, access to Student records from item moderation and match review, admin lost/found report access and submission, and signup legal-dialog state preservation.
 - Seeded-admin tests are skipped unless the test-account email and password are provided through `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD`.
 
 ## Phase 11 security/regression review
