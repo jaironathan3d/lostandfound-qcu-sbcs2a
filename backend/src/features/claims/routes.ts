@@ -43,8 +43,6 @@ claimsRouter.get('/mine', requireAuth, async (req, res) => {
           select: {
             id: true,
             title: true,
-            custodyLocation: true,
-            vaultEntry: { select: { referenceCode: true, releasedAt: true } },
           },
         },
         documents: { select: { id: true, documentType: true, fileName: true } },
@@ -58,16 +56,7 @@ claimsRouter.get('/mine', requireAuth, async (req, res) => {
         reviewStatus: ItemReviewStatus.APPROVED,
         lostItemStatus: { in: [LostItemStatus.FOUND, LostItemStatus.RETURNED] },
       },
-      include: {
-        vaultEntry: { select: { referenceCode: true, releasedAt: true } },
-        matchedFoundItem: {
-          select: {
-            title: true,
-            custodyLocation: true,
-            vaultEntry: { select: { referenceCode: true, releasedAt: true } },
-          },
-        },
-      },
+      include: { matchedFoundItem: { select: { title: true } } },
       orderBy: { updatedAt: 'desc' },
     }),
   ]);
@@ -78,16 +67,6 @@ claimsRouter.get('/mine', requireAuth, async (req, res) => {
       itemTitle: claim.item.title,
       status: claim.status,
       submittedAt: claim.createdAt.toISOString(),
-      handover: claim.status === ClaimStatus.VERIFIED
-        && claim.item.vaultEntry
-        && !claim.item.vaultEntry.releasedAt
-        ? {
-          code: claim.item.vaultEntry.referenceCode,
-          storageLocation: claim.item.custodyLocation,
-        }
-        : null,
-      handoverCompleted: claim.status === ClaimStatus.VERIFIED
-        && Boolean(claim.item.vaultEntry?.releasedAt),
       documents: claim.status === ClaimStatus.PENDING
         ? claim.documents.map((document) => ({
           id: document.id,
@@ -103,19 +82,6 @@ claimsRouter.get('/mine', requireAuth, async (req, res) => {
       status: item.lostItemStatus,
       foundItemTitle: item.matchedFoundItem?.title ?? null,
       resolutionLocation: item.resolutionLocation,
-      handover: item.lostItemStatus === LostItemStatus.FOUND
-        ? item.vaultEntry && !item.vaultEntry.releasedAt
-          ? {
-            code: item.vaultEntry.referenceCode,
-            storageLocation: item.custodyLocation,
-          }
-          : item.matchedFoundItem?.vaultEntry && !item.matchedFoundItem.vaultEntry.releasedAt
-            ? {
-              code: item.matchedFoundItem.vaultEntry.referenceCode,
-              storageLocation: item.matchedFoundItem.custodyLocation,
-            }
-            : null
-        : null,
       updatedAt: item.updatedAt.toISOString(),
     })),
   });

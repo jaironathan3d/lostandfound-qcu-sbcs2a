@@ -80,7 +80,7 @@ export const AdminDashboardPage = () => {
   const reviewClaim = async (claim: ClaimRecord, decision: 'approve' | 'reject') => {
     const actionLabel = decision === 'approve' ? 'approved' : 'rejected';
     const prompt = decision === 'approve'
-      ? `Approve the claim for “${claim.item.title}”? This records verification but does not confirm a physical handover.`
+      ? `Approve the claim for “${claim.item.title}”? This verifies the claimant's ownership details.`
       : `Reject the claim for “${claim.item.title}”?`;
     if (!window.confirm(prompt)) return;
 
@@ -109,7 +109,7 @@ export const AdminDashboardPage = () => {
           <div>
             <p className="admin-eyebrow">QCU LOST &amp; FOUND · ADMIN</p>
             <h1>Claim review</h1>
-            <p>Compare the claimant’s private details with the report. Approval verifies ownership; record physical release separately in Vault &amp; handover.</p>
+            <p>Compare the claimant’s private details with the report. Approval verifies ownership; use the contact and chat features to arrange collection.</p>
           </div>
           <Link to="/items">View public listings ↗</Link>
         </header>
@@ -118,7 +118,6 @@ export const AdminDashboardPage = () => {
           <Link className="admin-view-link" to="/admin-dashboard/reports">Item report moderation</Link>
           <Link className="admin-view-link" to="/admin-dashboard/matches">Lost-item matches</Link>
           <Link className="admin-view-link" to="/admin-dashboard/conversations">Conversation safety</Link>
-          <Link className="admin-view-link" to="/admin-dashboard/vault">Vault &amp; handover</Link>
           <Link className="admin-view-link" to="/admin-dashboard/students">Student records</Link>
         </nav>
 

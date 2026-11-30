@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { prisma } from '../../lib/prisma';
+import { prisma, UserRole } from '../../lib/prisma';
 import { requireAuth } from '../../middlewares/requireAuth';
 
 export const threadsRouter = Router();
@@ -76,6 +76,49 @@ threadsRouter.post('/', requireAuth, async (req, res) => {
     select: { id: true, createdAt: true },
   });
   res.status(201).json({ id: thread.id, createdAt: thread.createdAt.toISOString() });
+});
+
+threadsRouter.delete('/:threadId', requireAuth, async (req, res) => {
+  if (!req.authUserId) {
+    res.status(401).json({ message: 'Please log in to continue.' });
+    return;
+  }
+  const threadId = req.params.threadId;
+  if (typeof threadId !== 'string') {
+    res.status(400).json({ message: 'A valid thread ID is required.' });
+    return;
+  }
+
+  const thread = await prisma.communityThread.findUnique({
+    where: { id: threadId },
+    select: { authorId: true },
+  });
+  if (!thread) {
+    res.status(404).json({ message: 'That thread could not be found.' });
+    return;
+  }
+
+  if (thread.authorId !== req.authUserId) {
+    const user = await prisma.user.findUnique({
+      where: { id: req.authUserId },
+      select: { role: true },
+    });
+    if (!user) {
+      res.status(401).json({ message: 'Your account could not be found. Please log in again.' });
+      return;
+    }
+    if (user.role !== UserRole.ADMIN && user.role !== UserRole.SUPER_ADMIN) {
+      res.status(403).json({ message: 'You do not have permission to delete this thread.' });
+      return;
+    }
+  }
+
+  const result = await prisma.communityThread.deleteMany({ where: { id: threadId } });
+  if (result.count === 0) {
+    res.status(404).json({ message: 'That thread could not be found.' });
+    return;
+  }
+  res.status(204).end();
 });
 
 threadsRouter.post('/:threadId/replies', requireAuth, async (req, res) => {

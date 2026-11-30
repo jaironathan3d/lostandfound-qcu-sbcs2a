@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { PublicFooter, PublicHeader } from '../components/PublicNavigation';
 import { useAuth } from '../lib/AuthContext';
 import { apiRequest, resolveApiUrl } from '../lib/apiClient';
+import { submitOnEnter } from '../lib/submitOnEnter';
 import type { ItemStatus } from '../lib/itemData';
 import './CommunityPages.css';
 
@@ -279,8 +280,13 @@ export const ThreadsPage = () => {
   const [newTitle, setNewTitle] = useState('');
   const [newBody, setNewBody] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  const [deletingThreadId, setDeletingThreadId] = useState<string | null>(null);
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const selectedThread = threads.find((thread) => thread.id === selectedThreadId) ?? null;
+  const repliesListRef = useRef<HTMLDivElement | null>(null);
 
   const loadThreads = useCallback(async () => {
     setIsLoading(true);
@@ -302,6 +308,29 @@ export const ThreadsPage = () => {
   useEffect(() => {
     void loadThreads();
   }, [loadThreads]);
+
+  useEffect(() => {
+    if (!selectedThreadId) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedThreadId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedThreadId]);
+
+  useEffect(() => {
+    if (selectedThreadId && repliesListRef.current) {
+      repliesListRef.current.scrollTo({
+        top: repliesListRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
+  }, [selectedThread?.replies.length, selectedThreadId]);
 
   const visibleThreads = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -329,18 +358,22 @@ export const ThreadsPage = () => {
   const addReply = async (event: FormEvent<HTMLFormElement>, thread: CommunityThread) => {
     event.preventDefault();
     const text = replyDrafts[thread.id]?.trim();
-    if (!text) return;
+    if (!text || isSubmittingReply) return;
     setError('');
+    setStatus('');
+    setIsSubmittingReply(true);
     try {
       await apiRequest(`/threads/${thread.id}/replies`, {
         method: 'POST',
         body: JSON.stringify({ content: text }),
       });
-      setReplyDrafts({ ...replyDrafts, [thread.id]: '' });
+      setReplyDrafts((current) => ({ ...current, [thread.id]: '' }));
       setStatus('Reply posted.');
       await loadThreads();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The reply could not be posted.');
+    } finally {
+      setIsSubmittingReply(false);
     }
   };
 
@@ -362,6 +395,23 @@ export const ThreadsPage = () => {
     }
   };
 
+  const deleteThread = async (thread: CommunityThread) => {
+    if (!window.confirm(`Delete "${thread.title}" and its replies? This cannot be undone.`)) return;
+    setDeletingThreadId(thread.id);
+    setError('');
+    setStatus('');
+    try {
+      await apiRequest<void>(`/threads/${thread.id}`, { method: 'DELETE' });
+      setThreads((current) => current.filter((entry) => entry.id !== thread.id));
+      setFollowing((current) => current.filter((id) => id !== thread.id));
+      setStatus('Thread deleted.');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'The thread could not be deleted.');
+    } finally {
+      setDeletingThreadId(null);
+    }
+  };
+
   return (
     <div className="community-page">
       <PublicHeader />
@@ -373,19 +423,41 @@ export const ThreadsPage = () => {
             <div className="thread-filters">{(['All threads', 'Following', 'My threads'] as const).map((option) => <button key={option} type="button" className={filter === option ? 'thread-filter--active' : ''} onClick={() => setFilter(option)} disabled={option !== 'All threads' && !user}>{option}</button>)}</div>
             <span className="thread-location">QCU campus community</span>
           </div>
-          {status && <p className="thread-status" role="status">{status}</p>}
-          {error && <p className="community-error" role="alert">{error}</p>}
-          {isStarting && <form className="thread-compose" onSubmit={(event) => void startThread(event)}><h2>Start a community thread</h2><label>Thread title<input required maxLength={100} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} placeholder="What would you like neighbors to know?" /></label><label>Message<textarea required minLength={4} maxLength={1000} value={newBody} onChange={(event) => setNewBody(event.target.value)} placeholder="Keep personal and identifying details private." /></label><button className="community-button" type="submit">Post thread</button></form>}
+          {status && !selectedThread && <p className="thread-status" role="status">{status}</p>}
+          {error && !selectedThread && <p className="community-error" role="alert">{error}</p>}
+          {isStarting && <form className="thread-compose" onSubmit={(event) => void startThread(event)}><h2>Start a community thread</h2><label>Thread title<input required maxLength={100} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} placeholder="What would you like neighbors to know?" /></label><label>Message<textarea required minLength={4} maxLength={1000} value={newBody} onChange={(event) => setNewBody(event.target.value)} onKeyDown={submitOnEnter} placeholder="Keep personal and identifying details private." /></label><button className="community-button" type="submit">Post thread</button></form>}
           {isLoading ? <div className="browse-empty" role="status">Loading community threads…</div> : visibleThreads.length ? visibleThreads.map((thread) => (
             <article className="thread-card" key={thread.id}>
               <div className="thread-card__content">
                 <div className="thread-card__meta"><span>COMMUNITY</span><span>{thread.author} · {formatThreadTime(thread.createdAt)}</span></div>
                 <h2>{thread.title}</h2><p>{thread.excerpt}</p>
-                {thread.replies.length > 0 && <div className="thread-card__reply"><strong>{thread.replies[thread.replies.length - 1].author}</strong><p>{thread.replies[thread.replies.length - 1].content}</p></div>}
-                <div className="thread-card__actions"><span>{thread.replyCount} {thread.replyCount === 1 ? 'reply' : 'replies'} · {thread.followerCount} following</span>{user ? <button type="button" onClick={() => void toggleFollow(thread.id)}>{following.includes(thread.id) ? 'Following ✓' : 'Follow thread'}</button> : <Link to="/login" state={{ from: '/threads' }}>Log in to follow</Link>}</div>
-                {user
-                  ? <form className="thread-reply-form" onSubmit={(event) => void addReply(event, thread)}><input aria-label={`Reply to ${thread.title}`} maxLength={500} value={replyDrafts[thread.id] ?? ''} onChange={(event) => setReplyDrafts({ ...replyDrafts, [thread.id]: event.target.value })} placeholder="Add a helpful reply…" /><button type="submit">Reply →</button></form>
-                  : <p className="thread-login-prompt"><Link to="/login" state={{ from: '/threads' }}>Log in</Link> to reply to this thread.</p>}
+                <div className="thread-card__actions">
+                <button
+                  type="button"
+                  className="thread-comments-trigger"
+                  aria-label={`View replies for ${thread.title}: ${thread.replyCount}`}
+                  onClick={() => {
+                    setError('');
+                    setStatus('');
+                    setSelectedThreadId(thread.id);
+                  }}
+                >
+                  View replies ({thread.replyCount})
+                </button>
+                <span>{thread.followerCount} following</span>
+                  {user ? <button type="button" onClick={() => void toggleFollow(thread.id)}>{following.includes(thread.id) ? 'Following ✓' : 'Follow thread'}</button> : <Link to="/login" state={{ from: '/threads' }}>Log in to follow</Link>}
+                  {user && (user.id === thread.authorId || user.role === 'admin' || user.role === 'super_admin') && (
+                    <button
+                      type="button"
+                      className="thread-delete-button"
+                      aria-label={`Delete thread: ${thread.title}`}
+                      disabled={deletingThreadId === thread.id}
+                      onClick={() => void deleteThread(thread)}
+                    >
+                      {deletingThreadId === thread.id ? 'Deleting…' : 'Delete'}
+                    </button>
+                  )}
+                </div>
               </div>
             </article>
           )) : <div className="browse-empty"><h3>No threads here yet</h3><p>Try a different filter, or start a conversation with your neighbors.</p>{user ? <button type="button" onClick={() => setIsStarting(true)}>Start a thread</button> : <Link to="/login" state={{ from: '/threads' }}>Log in to start a thread</Link>}</div>}
@@ -396,6 +468,61 @@ export const ThreadsPage = () => {
           <section><h2>A friendly reminder</h2><p>Keep phone numbers, addresses and identifying details out of public posts. Use a private message to arrange a safe reunion.</p><Link to="/safety-help">Read our safety tips ↗</Link></section>
         </aside>
       </main>
+      {selectedThread && (
+        <div
+          className="thread-dialog-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedThreadId(null);
+          }}
+        >
+          <section
+            className="thread-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`thread-dialog-title-${selectedThread.id}`}
+          >
+            <header className="thread-dialog__header">
+              <div>
+                <span>COMMUNITY THREAD</span>
+                <h2 id={`thread-dialog-title-${selectedThread.id}`}>{selectedThread.title}</h2>
+                <p>{selectedThread.author} · {formatThreadTime(selectedThread.createdAt)}</p>
+              </div>
+              <button type="button" onClick={() => setSelectedThreadId(null)} aria-label="Close replies">×</button>
+            </header>
+            <div className="thread-dialog__replies" ref={repliesListRef} aria-label="Thread replies">
+              {selectedThread.replies.length
+                ? selectedThread.replies.map((reply) => (
+                  <article className="thread-dialog__reply" key={reply.id}>
+                    <div><strong>{reply.author}</strong><time>{formatThreadTime(reply.createdAt)}</time></div>
+                    <p>{reply.content}</p>
+                  </article>
+                ))
+                : <p className="thread-dialog__empty">No replies yet. Start the conversation.</p>}
+            </div>
+            <div className="thread-dialog__compose">
+              {status && <p className="thread-status" role="status">{status}</p>}
+              {error && <p className="community-error" role="alert">{error}</p>}
+              {user
+                ? <form onSubmit={(event) => void addReply(event, selectedThread)}>
+                  <textarea
+                    aria-label={`Write a reply to ${selectedThread.title}`}
+                    maxLength={500}
+                    value={replyDrafts[selectedThread.id] ?? ''}
+                    onChange={(event) => setReplyDrafts((current) => ({ ...current, [selectedThread.id]: event.target.value }))}
+                    onKeyDown={submitOnEnter}
+                    placeholder="Write a comment..."
+                    autoFocus
+                  />
+                  <button className="community-button" type="submit" disabled={isSubmittingReply || !replyDrafts[selectedThread.id]?.trim()}>
+                    {isSubmittingReply ? 'Posting…' : 'Post reply'}
+                  </button>
+                </form>
+                : <p><Link to="/login" state={{ from: '/threads' }}>Log in</Link> to join the conversation.</p>}
+            </div>
+          </section>
+        </div>
+      )}
       <PublicFooter />
     </div>
   );
@@ -408,8 +535,6 @@ type MyClaimsResponse = {
     itemTitle: string;
     status: 'PENDING' | 'VERIFIED' | 'REJECTED';
     submittedAt: string;
-    handover: { code: string; storageLocation: string | null } | null;
-    handoverCompleted: boolean;
     documents: Array<{
       id: string;
       documentType: 'COR' | 'CLASS_SCHEDULE';
@@ -423,7 +548,6 @@ type MyClaimsResponse = {
     status: 'FOUND' | 'RETURNED';
     foundItemTitle: string | null;
     resolutionLocation: string | null;
-    handover: { code: string; storageLocation: string | null } | null;
     updatedAt: string;
   }>;
 };
@@ -465,12 +589,8 @@ export const MyClaimsPage = () => {
                 {history.claims.some((claim) => claim.status === 'VERIFIED')
                   ? history.claims.filter((claim) => claim.status === 'VERIFIED').map((claim) => (
                     <article className="claim-card" key={claim.id}>
-                      <div><span className="claim-status">{claim.handoverCompleted ? 'Handed over' : 'Ownership approved'}</span><h3>{claim.itemTitle}</h3><p>Approved {new Date(claim.submittedAt).toLocaleDateString()}</p></div>
-                      {claim.handover
-                        ? <p>Collect this item at {claim.handover.storageLocation || 'the campus vault'}. Present handover code <strong>{claim.handover.code}</strong> to campus staff. Do not share the code with anyone else.</p>
-                        : claim.handoverCompleted
-                          ? <p>The physical handover has been recorded.</p>
-                          : <p>Your ownership claim was approved. Contact the poster or campus office to arrange collection; approval alone does not confirm a handover.</p>}
+                      <div><span className="claim-status">Ownership approved</span><h3>{claim.itemTitle}</h3><p>Approved {new Date(claim.submittedAt).toLocaleDateString()}</p></div>
+                      <p>Your ownership claim was approved. Contact the poster or campus office to arrange collection.</p>
                     </article>
                   ))
                   : <p>No approved ownership claims yet.</p>}
@@ -481,9 +601,7 @@ export const MyClaimsPage = () => {
                   ? history.foundLostItems.map((item) => (
                     <article className="claim-card" key={item.id}>
                       <div><span className="claim-status">{item.status === 'RETURNED' ? 'Returned to you' : 'Found — ready to claim'}</span><h3>{item.title}</h3><p>Updated {new Date(item.updatedAt).toLocaleDateString()}</p></div>
-                      {item.handover
-                        ? <p>{item.foundItemTitle ? `Matched found-item report: ${item.foundItemTitle}. ` : ''}Collect at {item.handover.storageLocation || item.resolutionLocation || 'the campus vault'}. Present handover code <strong>{item.handover.code}</strong> to campus staff. Do not share the code with anyone else.</p>
-                        : <p>{item.foundItemTitle ? `Matched found-item report: ${item.foundItemTitle}. ` : ''}{item.resolutionLocation ? `Collection location: ${item.resolutionLocation}.` : 'Please contact campus staff to arrange collection.'}</p>}
+                      <p>{item.foundItemTitle ? `Matched found-item report: ${item.foundItemTitle}. ` : ''}{item.resolutionLocation ? `Collection location: ${item.resolutionLocation}.` : 'Please contact campus staff to arrange collection.'}</p>
                     </article>
                   ))
                   : <p>Lost reports confirmed as found will appear here.</p>}

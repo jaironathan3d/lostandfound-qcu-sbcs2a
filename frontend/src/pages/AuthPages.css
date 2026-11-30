@@ -23,7 +23,7 @@
   align-items: center;
   gap: 9px;
   color: var(--auth-ink);
-  font-size: 17px;
+  font-size: 21.25px;
   font-weight: 650;
   text-decoration: none;
 }
@@ -37,7 +37,7 @@
 .auth-brand small {
   margin-left: 5px;
   color: #788780;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.6px;
 }
@@ -50,7 +50,7 @@
 .auth-eyebrow {
   margin: 0 0 11px;
   color: #287c6d;
-  font-size: 9px;
+  font-size: 11.25px;
   font-weight: 700;
   letter-spacing: 1.15px;
 }
@@ -68,7 +68,7 @@
   max-width: 390px;
   margin: 0;
   color: #293f3b;
-  font-size: clamp(32px, 4vw, 43px);
+  font-size: clamp(40px, 5vw, 53.75px);
   font-weight: 450;
   letter-spacing: -1.6px;
   line-height: 1.13;
@@ -78,7 +78,7 @@
   max-width: 430px;
   margin: 14px 0 0;
   color: #718079;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -111,23 +111,23 @@
 }
 
 .auth-story__image strong {
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .auth-story__image span {
   color: #75827b;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .auth-story__made {
   margin: 29px 0 0;
   color: #287c6d;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .auth-story__made span {
   margin-right: 6px;
-  font-size: 14px;
+  font-size: 17.5px;
 }
 
 .auth-main {
@@ -145,7 +145,7 @@
   top: 28px;
   right: clamp(22px, 4vw, 48px);
   color: #207366;
-  font-size: 10px;
+  font-size: 12.5px;
   text-decoration: none;
 }
 
@@ -167,7 +167,7 @@
 .auth-card__intro h2 {
   margin: 0;
   color: var(--auth-ink);
-  font-size: clamp(24px, 3vw, 27px);
+  font-size: clamp(30px, 3.75vw, 33.75px);
   font-weight: 650;
   letter-spacing: -0.8px;
 }
@@ -175,7 +175,7 @@
 .auth-card__intro > p:last-child {
   margin: 8px 0 0;
   color: #77847e;
-  font-size: 11px;
+  font-size: 13.75px;
   line-height: 1.6;
 }
 
@@ -186,7 +186,7 @@
   border-radius: 5px;
   background: #fff9e9;
   color: #715c20;
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
@@ -197,7 +197,7 @@
   gap: 11px;
   margin: 13px 0;
   color: #85918a;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .auth-divider::before,
@@ -217,7 +217,7 @@
   display: grid;
   gap: 6px;
   color: #43564e;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -232,7 +232,7 @@
   outline: none;
   color: #293d37;
   font: inherit;
-  font-size: 11px;
+  font-size: 13.75px;
 }
 
 .auth-form input:focus,
@@ -252,12 +252,24 @@
   align-items: center;
   gap: 7px;
   color: #78847e;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .auth-terms {
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
   line-height: 1.6;
+}
+
+.auth-terms label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: inherit;
 }
 
 .auth-terms input,
@@ -266,7 +278,20 @@
   accent-color: var(--auth-green);
 }
 
-.auth-terms a,
+.auth-terms button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #207366;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-terms button:hover,
+.auth-remember a:hover {
+  text-decoration: underline;
+}
+
 .auth-remember a {
   color: #207366;
   text-decoration: none;
@@ -289,7 +314,7 @@
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 13.75px;
   font-weight: 650;
 }
 
@@ -309,13 +334,13 @@
   border-radius: 5px;
   background: #fff7f5;
   color: #9c3f31;
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
 .auth-privacy {
   color: #87918c;
-  font-size: 9px;
+  font-size: 11.25px;
   line-height: 1.55;
   text-align: center;
 }
@@ -323,7 +348,7 @@
 .auth-switch {
   margin: 13px 0 0;
   color: #77847e;
-  font-size: 10px;
+  font-size: 12.5px;
   text-align: center;
 }
 
@@ -346,7 +371,7 @@
   justify-content: flex-end;
   gap: 20px;
   color: #7d8882;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .auth-main__footer span {
@@ -363,7 +388,7 @@
   min-height: 100vh;
   place-items: center;
   color: #64736c;
-  font-size: 13px;
+  font-size: 16.25px;
 }
 
 @media (max-width: 760px) {
@@ -380,7 +405,7 @@
   }
 
   .auth-story__copy h1 {
-    font-size: 32px;
+    font-size: 40px;
   }
 
   .auth-main {
@@ -404,12 +429,12 @@
 
   .auth-story__copy h1 {
     max-width: 420px;
-    font-size: 29px;
+    font-size: 36.25px;
   }
 
   .auth-story__copy > p:last-child {
     margin-top: 7px;
-    font-size: 10px;
+    font-size: 12.5px;
   }
 
   .auth-story__image {
@@ -418,7 +443,7 @@
 
   .auth-story__made {
     margin-top: 3px;
-    font-size: 9px;
+    font-size: 11.25px;
   }
 
   .auth-main {

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicFooter, PublicHeader } from '../components/PublicNavigation';
 import { useAuth } from '../lib/AuthContext';
 import { apiRequest } from '../lib/apiClient';
+import { submitOnEnter } from '../lib/submitOnEnter';
 import './MessagesPage.css';
 
 type ConversationSummary = {
@@ -124,7 +125,7 @@ export const MessagesPage = () => {
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const content = draft.trim();
-    if (!selectedId || !content) return;
+    if (!selectedId || !content || isSending) return;
     setIsSending(true);
     setError('');
     try {
@@ -280,7 +281,7 @@ export const MessagesPage = () => {
                 </div>
                 <form className="messages-compose" onSubmit={(event) => void sendMessage(event)}>
                   <label htmlFor="private-message-draft">Reply privately</label>
-                  <textarea id="private-message-draft" required maxLength={2000} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Keep the conversation respectful and about the item." />
+                  <textarea id="private-message-draft" required maxLength={2000} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder="Keep the conversation respectful and about the item." />
                   <button type="submit" disabled={isSending}>{isSending ? 'Sending…' : 'Send message'}</button>
                 </form>
               </>

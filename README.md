@@ -1,6 +1,6 @@
 # Lost and Found QCU SBCS2A
 
-Lost and Found is a web platform for reporting, discovering, verifying, storing, and returning items found around campus. The repository is a TypeScript monorepo with a React frontend, an Express REST API, and a Prisma/PostgreSQL data layer.
+Lost and Found is a web platform for reporting, discovering, verifying, and recovering items found around campus. The repository is a TypeScript monorepo with a React frontend, an Express REST API, and a Prisma/PostgreSQL data layer.
 
 > This repository is an active scaffold. The route groups, data model, and page inventory establish the target product, but most feature handlers and page implementations are still TODO or placeholders. Read the implementation-status sections before extending behavior.
 
@@ -15,8 +15,8 @@ Lost and Found is a web platform for reporting, discovering, verifying, storing,
 1. A student, professor, or staff member reports a found item with descriptive details and images.
 2. Authorized users browse public item reports and open an item discussion thread.
 3. A potential owner submits a claim, answers a hidden-detail question, and supplies proof images.
-4. A security guard verifies the claim, stores the item in the vault, and records the eventual handover.
-5. Notifications communicate claim, moderation, and release events.
+4. An administrator reviews the ownership claim.
+5. Notifications communicate claim and moderation events.
 6. Administrators manage users, records, categories, and audit history.
 
 <<<<<<< HEAD
@@ -114,7 +114,7 @@ Implemented today:
 Scaffolded but not implemented:
 
 - Authentication and session/token handling
-- CRUD handlers for items, claims, threads, notifications, vault, users, admin, and student records
+- CRUD handlers for items, claims, threads, notifications, users, admin, and student records
 - Image upload/storage integration
 - Frontend forms, API calls, loading states, and error states
 - Automated unit, integration, and end-to-end tests
@@ -188,13 +188,11 @@ Fictional test-data setup, accounts, and cleanup instructions are documented in 
 
 Email/password authentication uses the backend and PostgreSQL. Lost/found reports and public item listings also use the database: creating a report requires an authenticated account, and the public listing API omits private identifying details, contact emails, and custody locations. The report schema migration is applied with `npm run prisma:migrate --workspace backend`.
 
-The app's JWT session token is kept in browser `localStorage`; account, report, and claim records are stored in PostgreSQL. New item reports are private until an administrator approves them. Posters can review or delete their own pending reports at `/my-reports`; administrators review posts at `/admin-dashboard/reports`. Claimants can submit ownership details and an optional proof image, then track claim status at `/my-claims`. Users with the `ADMIN` or `SUPER_ADMIN` role can review claims at `/admin-dashboard`; the backend checks those roles before returning private report/claim details or accepting an approve/reject decision. Decisions are recorded in the audit log. Claim approval verifies ownership but does not confirm a physical handover.
-
-Administrators can receive approved found items or confirmed lost reports into secure storage at `/admin-dashboard/vault`. The system generates a private handover code for an eligible owner; it is shown in that owner’s My Claims page and in their private notifications, not in the administrator’s vault listing. At collection, an administrator records the recipient and verifies the presented code. The resulting handover is audit-logged, and the item and related lost report are marked returned.
+The app's JWT session token is kept in browser `localStorage`; account, report, and claim records are stored in PostgreSQL. New item reports are private until an administrator approves them. Posters can review or delete their own pending reports at `/my-reports`; administrators review posts at `/admin-dashboard/reports`. Claimants can submit ownership details and an optional proof image, then track claim status at `/my-claims`. Users with the `ADMIN` or `SUPER_ADMIN` role can review claims at `/admin-dashboard`; the backend checks those roles before returning private report/claim details or accepting an approve/reject decision. Decisions are recorded in the audit log. Students can use the site's contact and chat features to arrange an item's return with its finder.
 
 Signed-in users can suggest that a found item matches an approved lost-item report. Administrators review suggestions at `/admin-dashboard/matches` and record a collection location when approving. Administrators can also mark an approved lost report found directly from `/admin-dashboard/reports`, optionally linking an approved found report. The report owner can see confirmed-found and returned items, plus collection details, in `/my-claims` and `/my-reports`.
 
-Community threads, replies, follows, and private item conversations are stored in PostgreSQL. Signed-in users can find their conversations and in-app notifications at `/messages`; only the two participants can read or reply. Participants can report a conversation for safety concerns, and administrators can review the report and its transcript at `/admin-dashboard/conversations`. Notifications include new messages and item/claim moderation outcomes; they are in-app only. Saved listings remain browser-local. The campus-security dashboard is still a placeholder; vault intake and handover are restricted to administrator roles.
+Community threads, replies, follows, and private item conversations are stored in PostgreSQL. Signed-in users can find their conversations and in-app notifications at `/messages`; only the two participants can read or reply. Participants can report a conversation for safety concerns, and administrators can review the report and its transcript at `/admin-dashboard/conversations`. Notifications include new messages and item/claim moderation outcomes; they are in-app only. Saved listings remain browser-local. The campus-security dashboard is still a placeholder.
 
 **Public thread posts and replies are visible to all visitors.** Users should keep contact details and ownership-verification information out of public threads. Private conversations are access-controlled to their participants; an administrator may inspect a conversation only when a participant submits a report. Configurable conversation retention controls are not implemented.
 
@@ -208,6 +206,6 @@ Run the public browse, access-control, and invalid-login checks with:
 npm run test --workspace frontend
 ```
 
-The seeded-administrator vault check also runs when `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set to the fictional administrator credentials from [docs/test-data.md](docs/test-data.md). Without them, that one test is skipped. The suite does not create, edit, or delete database records.
+The administrator thread-deletion check also runs when `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set to the fictional administrator credentials from [docs/test-data.md](docs/test-data.md). Without them, that one test is skipped. It creates a temporary thread with replies and removes it during the test; the other checks do not modify database records.
 
 >>>>>>> origin/C-o-r-n-y

@@ -85,7 +85,7 @@ export const AdminItemReportsPage = () => {
     }
   };
 
-  const resolveLostReport = async (report: ItemReport, action: 'mark-found' | 'mark-returned') => {
+  const resolveLostReport = async (report: ItemReport, action: 'mark-found') => {
     const location = resolutionLocations[report.id]?.trim();
     if (action === 'mark-found' && !location) {
       setError('Enter where the item can be collected before marking it found.');
@@ -103,7 +103,7 @@ export const AdminItemReportsPage = () => {
           foundItemId: action === 'mark-found' ? foundItemSelections[report.id] || undefined : undefined,
         }),
       });
-      setNotice(action === 'mark-found' ? 'Lost report marked found; the owner can see the collection location in My Claims.' : 'Lost report marked returned.');
+      setNotice('Lost report marked found; the owner can see the collection location in My Claims.');
       await loadReports();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The lost-item status could not be updated.');
@@ -132,7 +132,7 @@ export const AdminItemReportsPage = () => {
           <Link className="admin-view-link admin-view-link--active" to="/admin-dashboard/reports">Item report moderation</Link>
           <Link className="admin-view-link" to="/admin-dashboard/matches">Lost-item matches</Link>
           <Link className="admin-view-link" to="/admin-dashboard/conversations">Conversation safety</Link>
-          <Link className="admin-view-link" to="/admin-dashboard/vault">Vault &amp; handover</Link>
+          <Link className="admin-view-link" to="/admin-dashboard/students">Student records</Link>
         </nav>
         <section className="admin-summary" aria-label="Report counts">
           {reviewFilters.map((entry) => <div className="admin-summary__card" key={entry.value}><span>{entry.label}</span><strong>{counts[entry.value]}</strong></div>)}
@@ -212,7 +212,6 @@ export const AdminItemReportsPage = () => {
                   {report.type === 'Lost' && report.reviewStatus === 'APPROVED' && report.lostItemStatus === 'FOUND' && (
                     <footer className="admin-claim__actions">
                       <p>Found {report.matchedFoundItemTitle ? `and linked to “${report.matchedFoundItemTitle}”` : ''}. Collection: {report.resolutionLocation || 'not recorded'}.</p>
-                      <Link className="admin-approve" to="/admin-dashboard/vault">Record physical handover in the vault</Link>
                     </footer>
                   )}
                   {report.type === 'Lost' && report.reviewStatus === 'APPROVED' && report.lostItemStatus === 'RETURNED' && (

@@ -4,6 +4,7 @@ import { PublicFooter, PublicHeader } from '../components/PublicNavigation';
 import { useAuth } from '../lib/AuthContext';
 import { apiRequest, resolveApiUrl } from '../lib/apiClient';
 import { readImageAsDataUrl } from '../lib/readImageAsDataUrl';
+import { submitOnEnter } from '../lib/submitOnEnter';
 import { getSavedItems, saveSavedItems, type ItemListing } from '../lib/itemData';
 import './BrowseItemsPage.css';
 
@@ -375,7 +376,7 @@ const ItemDetails = ({ item, foundItems, userName, isAuthenticated, onClose }: {
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const content = messageDraft.trim();
-    if (!content) return;
+    if (!content || isSendingMessage) return;
     setFeedback('');
     setIsSendingMessage(true);
     try {
@@ -466,7 +467,7 @@ const ItemDetails = ({ item, foundItems, userName, isAuthenticated, onClose }: {
         {isAuthenticated ? (
           <form className="item-modal__message" onSubmit={(event) => void sendMessage(event)}>
             <label htmlFor="item-message">Have a lead? Send the poster a private message.</label>
-            <textarea id="item-message" required maxLength={2000} value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} placeholder="Share where you saw it or how you can help." />
+            <textarea id="item-message" required maxLength={2000} value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} onKeyDown={submitOnEnter} placeholder="Share where you saw it or how you can help." />
             <div><span>This message is private to you and the poster.</span><button type="submit" className="demo-button" disabled={isSendingMessage}>{isSendingMessage ? 'Sending…' : 'Send message →'}</button></div>
           </form>
         ) : <p className="item-modal__login-prompt"><Link to="/login" state={{ from: `/items/${item.id}` }}>Log in</Link> to message the reporter.</p>}

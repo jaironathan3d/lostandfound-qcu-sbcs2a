@@ -154,7 +154,6 @@ export const AdminStudentRecordsPage = () => {
           <Link className="admin-view-link" to="/admin-dashboard/reports">Item report moderation</Link>
           <Link className="admin-view-link" to="/admin-dashboard/matches">Lost-item matches</Link>
           <Link className="admin-view-link" to="/admin-dashboard/conversations">Conversation safety</Link>
-          <Link className="admin-view-link" to="/admin-dashboard/vault">Vault &amp; handover</Link>
           <Link className="admin-view-link admin-view-link--active" to="/admin-dashboard/students">Student records</Link>
         </nav>
 

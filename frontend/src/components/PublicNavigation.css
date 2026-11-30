@@ -28,7 +28,7 @@
 }
 
 .public-brand__name {
-  font-size: 15px;
+  font-size: 18.75px;
   font-weight: 650;
   letter-spacing: -0.5px;
 }
@@ -36,7 +36,7 @@
 .public-brand__name small {
   margin-left: 5px;
   color: #788781;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.6px;
 }
@@ -59,7 +59,7 @@
   align-items: center;
   border-bottom: 2px solid transparent;
   color: #667570;
-  font-size: 11px;
+  font-size: 13.75px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -92,7 +92,7 @@
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 13.75px;
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
@@ -106,13 +106,13 @@
   max-width: 150px;
   overflow: hidden;
   color: #52635c;
-  font-size: 10px;
+  font-size: 12.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .public-signup--logout {
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .public-footer {
@@ -125,11 +125,11 @@
   border-top: 1px solid #ecefeb;
   background: #fff;
   color: #7d8882;
-  font-size: 9px;
+  font-size: 11.25px;
 }
 
 .public-footer .public-brand__name {
-  font-size: 13px;
+  font-size: 16.25px;
 }
 
 .public-footer__links {
@@ -149,25 +149,32 @@
 @media (max-width: 760px) {
   .public-header {
     grid-template-columns: 1fr auto;
-    gap: 0 16px;
-    padding: 9px 18px 0;
+    gap: 8px 16px;
+    padding: 9px 18px 8px;
   }
 
   .public-header__actions {
-    grid-column: 2;
-    grid-row: 1;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .public-nav {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3;
+    height: auto;
+    min-height: 38px;
+    flex-wrap: wrap;
     justify-content: center;
     gap: clamp(18px, 6vw, 34px);
   }
 
   .public-nav a {
     min-height: 38px;
-    font-size: 10px;
+    font-size: 12.5px;
   }
 }
 
@@ -193,7 +200,7 @@
   }
 
   .public-nav a {
-    font-size: 9px;
+    font-size: 11.25px;
   }
 
   .public-footer {

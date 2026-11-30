@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { apiRequest } from '../lib/apiClient';
+import { privacyNoticeContent, termsOfServiceContent } from './InformationPages';
 import './AuthPages.css';
 
 
@@ -28,6 +29,25 @@ const AuthPage = ({ mode }: AuthPageProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [activeLegalDocument, setActiveLegalDocument] = useState<'terms' | 'privacy' | null>(null);
+  const legalCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!activeLegalDocument) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveLegalDocument(null);
+    };
+    document.body.style.overflow = 'hidden';
+    legalCloseButtonRef.current?.focus();
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+      previousFocus?.focus();
+    };
+  }, [activeLegalDocument]);
 
   if (isLoading) {
     return <main className="auth-loading" aria-label="Checking your sign-in">Loading…</main>;
@@ -68,6 +88,11 @@ const AuthPage = ({ mode }: AuthPageProps) => {
     );
   };
 
+  const legalContent = activeLegalDocument === 'terms'
+    ? termsOfServiceContent
+    : activeLegalDocument === 'privacy'
+      ? privacyNoticeContent
+      : null;
 
   return (
     <main className="auth-page">
@@ -190,14 +215,22 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           )}
           {isRegister && (
             <>
-              <label className="auth-terms">
-                <input type="checkbox" required checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} />
-                <span>I accept the <Link to="/terms">Terms of Service</Link>.</span>
-              </label>
-              <label className="auth-terms">
-                <input type="checkbox" required checked={acceptedPrivacy} onChange={(event) => setAcceptedPrivacy(event.target.checked)} />
-                <span>I acknowledge the <Link to="/privacy">Privacy Notice</Link>.</span>
-              </label>
+              <div className="auth-terms">
+                <label htmlFor="accept-terms">
+                  <input id="accept-terms" type="checkbox" required checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} />
+                  <span>I accept the</span>
+                </label>
+                <button type="button" onClick={() => setActiveLegalDocument('terms')}>Terms of Service</button>
+                <span>.</span>
+              </div>
+              <div className="auth-terms">
+                <label htmlFor="acknowledge-privacy">
+                  <input id="acknowledge-privacy" type="checkbox" required checked={acceptedPrivacy} onChange={(event) => setAcceptedPrivacy(event.target.checked)} />
+                  <span>I acknowledge the</span>
+                </label>
+                <button type="button" onClick={() => setActiveLegalDocument('privacy')}>Privacy Notice</button>
+                <span>.</span>
+              </div>
             </>
           )}
           {!isRegister && <div className="auth-remember"><Link to="/forgot-password">Forgot password?</Link></div>}
@@ -209,6 +242,38 @@ const AuthPage = ({ mode }: AuthPageProps) => {
           <p className="auth-switch">{isRegister ? <>Already part of the community? <Link to="/login">Log in</Link></> : <>New to Belong? <Link to="/register">Create an account</Link></>}</p>
           <p className="auth-privacy">♧　Your details stay safe. Your kindness goes further.</p>
         </div>
+        {legalContent && (
+          <div
+            className="legal-dialog-backdrop"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setActiveLegalDocument(null);
+            }}
+          >
+            <section className="legal-dialog" role="dialog" aria-modal="true" aria-labelledby="signup-legal-title">
+              <header className="legal-dialog__header">
+                <div>
+                  <p className="info-eyebrow">{legalContent.eyebrow}</p>
+                  <h2 id="signup-legal-title">{legalContent.title}</h2>
+                </div>
+                <button
+                  ref={legalCloseButtonRef}
+                  className="legal-dialog__close"
+                  type="button"
+                  aria-label={`Close ${legalContent.title}`}
+                  onClick={() => setActiveLegalDocument(null)}
+                >
+                  ×
+                </button>
+              </header>
+              <div className="legal-dialog__content">
+                {legalContent.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+              <footer className="legal-dialog__actions">
+                <button className="info-button" type="button" onClick={() => setActiveLegalDocument(null)}>Close</button>
+              </footer>
+            </section>
+          </div>
+        )}
         <footer className="auth-main__footer"><span>© 2026 QCU</span><Link to="/safety-help">Need help?</Link><Link to="/safety-help">Privacy</Link></footer>
       </section>
     </main>
