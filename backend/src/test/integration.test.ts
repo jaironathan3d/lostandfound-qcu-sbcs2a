@@ -37,6 +37,41 @@ test('health endpoint responds successfully', async () => {
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
+test('administrator can delete a student record without deleting its linked account', async () => {
+  const admin = await prisma.user.findUniqueOrThrow({ where: { email: 'test-admin@qcu.test' } });
+  const student = await prisma.user.create({
+    data: {
+      email: `student-record-delete-${Date.now()}@qcu.test`,
+      fullName: 'Integration Student',
+      role: UserRole.STUDENT,
+    },
+  });
+  const record = await prisma.studentRecord.create({
+    data: {
+      studentNumber: `${String(Date.now()).slice(-2)}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`,
+      fullName: student.fullName,
+      course: 'BSCS',
+      yearLevel: '2nd Year',
+      universityEmail: student.email,
+      userId: student.id,
+    },
+  });
+  const token = jwt.sign({}, env.JWT_SECRET, { subject: admin.id, expiresIn: '1h' });
+
+  try {
+    const response = await fetch(`${baseUrl}/student-records/${record.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(response.status, 204);
+    assert.equal(await prisma.studentRecord.findUnique({ where: { id: record.id } }), null);
+    assert.ok(await prisma.user.findUnique({ where: { id: student.id } }));
+  } finally {
+    await prisma.studentRecord.deleteMany({ where: { id: record.id } });
+    await prisma.user.deleteMany({ where: { id: student.id } });
+  }
+});
+
 test('public categories come from PostgreSQL', async () => {
   const response = await fetch(`${baseUrl}/items/categories`);
   assert.equal(response.status, 200);

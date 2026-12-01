@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicFooter, PublicHeader } from '../components/PublicNavigation';
 import { apiRequest } from '../lib/apiClient';
@@ -37,6 +37,7 @@ export const AdminStudentRecordsPage = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [isImporting, setIsImporting] = useState(false);
+  const formSectionRef = useRef<HTMLElement>(null);
 
   const loadRecords = useCallback(async (search = '') => {
     setIsLoading(true);
@@ -99,10 +100,12 @@ export const AdminStudentRecordsPage = () => {
       isActive: record.isActive,
       classSchedule: record.classSchedule,
     });
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const deleteRecord = async (record: StudentRecord) => {
-    if (!window.confirm(`Delete the record for ${record.fullName}?`)) return;
+    const linkedAccountNote = record.linkedUser ? ' The linked account will remain.' : '';
+    if (!window.confirm(`Delete the student record for ${record.fullName}?${linkedAccountNote}`)) return;
     setBusyId(record.id);
     setError('');
     setNotice('');
@@ -160,7 +163,7 @@ export const AdminStudentRecordsPage = () => {
         {notice && <p className="admin-notice" role="status">{notice}</p>}
         {error && <p className="admin-error" role="alert">{error}</p>}
 
-        <section className="admin-claim">
+        <section className="admin-claim" ref={formSectionRef}>
           <header className="admin-claim__header">
             <div>
               <span className="admin-status admin-status--pending">{editingId ? 'Editing' : 'New record'}</span>

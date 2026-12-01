@@ -215,18 +215,14 @@ studentRecordsRouter.delete('/:recordId', ...requireStudentRecordAdmin, async (r
     res.status(400).json({ message: 'A valid student record ID is required.' });
     return;
   }
-  const record = await prisma.studentRecord.findUnique({
-    where: { id: recordId },
-    select: { userId: true },
-  });
-  if (!record) {
-    res.status(404).json({ message: 'Student record not found.' });
-    return;
+  try {
+    await prisma.studentRecord.delete({ where: { id: recordId } });
+    res.status(204).end();
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      res.status(404).json({ message: 'Student record not found.' });
+      return;
+    }
+    throw error;
   }
-  if (record.userId) {
-    res.status(409).json({ message: 'Unlink the student account before deleting this record.' });
-    return;
-  }
-  await prisma.studentRecord.delete({ where: { id: recordId } });
-  res.status(204).end();
 });
