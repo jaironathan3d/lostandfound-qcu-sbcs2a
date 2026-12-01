@@ -56,6 +56,12 @@ export const AdminStudentRecordsPage = () => {
     void loadRecords();
   }, [loadRecords]);
 
+  useEffect(() => {
+    if (!editingId || !formSectionRef.current) return;
+    const formTop = window.scrollY + formSectionRef.current.getBoundingClientRect().top;
+    window.scrollTo({ top: formTop, behavior: 'smooth' });
+  }, [editingId]);
+
   const resetForm = () => {
     setEditingId('');
     setForm(emptyForm);
@@ -100,7 +106,6 @@ export const AdminStudentRecordsPage = () => {
       isActive: record.isActive,
       classSchedule: record.classSchedule,
     });
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const deleteRecord = async (record: StudentRecord) => {
